@@ -1,4 +1,4 @@
-// Browser worker checks must never change the user's installed app release.
+// Browser worker checks must never change the user's installed app release (current: v002 · Beta).
 const prefix = 'webapp:' + self.registration.scope + ':';
 const installed = prefix + 'manual';
 const files = [

@@ -212,10 +212,12 @@ body {
 .card-index {
   font-family: var(--font-mono);
   font-size: 0.84rem;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  flex-shrink: 0;
+  min-width: 11.5ch;
 }
 
 .card-meta {
@@ -294,6 +296,12 @@ body {
   font-size: clamp(1.62rem, 4.6vw, 2.42rem);
   line-height: 1.78;
   letter-spacing: 0.12em;
+}
+
+.verse-text.is-waka {
+  font-size: clamp(1.26rem, 3.6vw, 1.88rem);
+  line-height: 1.66;
+  letter-spacing: 0.09em;
 }
 
 .verse-text.is-long {

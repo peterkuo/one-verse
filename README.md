@@ -2,25 +2,31 @@
 
 - **Live site:** https://peterkuo.github.io/one-verse/
 - **Public directory:** https://peterkuo.github.io/webApps/
-- **Status:** `v001 · Beta`
+- **Status:** `v002 · Beta`
 
-A quiet, minimal xuan-paper card web app presenting **138 public-domain classical slices**:
+A quiet, minimal xuan-paper card web app presenting **1,060 public-domain classical slices** (preserving all 138 original v001 entries and `#id` anchors in order):
 
-- **48 Tang poetry couplets** (唐詩 — 王維、李白、杜甫、白居易、孟浩然、李商隱、杜牧、張繼、柳宗元、劉禹錫、韋應物、張若虛、崔顥、劉長卿、錢起、溫庭筠)
-- **32 Song ci lines** (宋詞 — 蘇軾、辛棄疾、李清照、晏殊、柳永、歐陽修、秦觀、賀鑄、姜夔、蔣捷、范仲淹、晏幾道、王觀、張先)
-- **24 Zhuangzi short passages** (莊子 — 〈逍遙遊〉、〈齊物論〉、〈養生主〉、〈人間世〉、〈德充符〉、〈大宗師〉、〈應帝王〉、〈秋水〉、〈達生〉、〈山木〉、〈知北遊〉、〈外物〉)
-- **34 Edo-period classical haiku** (江戶俳句 — 松尾芭蕉、與謝蕪村、小林一茶、加賀千代女、向井去來、服部嵐雪、寶井其角), each annotated with original text, reading, literal gloss, and verified *kigo* (季語).
+- **306 Tang poetry couplets** (唐詩)
+- **189 Song ci lines** (宋詞)
+- **52 Yuan qu slices** (元曲)
+- **78 Shijing slices** (詩經 — 《國風》《小雅》《大雅》)
+- **38 Chuci slices** (楚辭 — 《離騷》《九歌》《九章》《漁父》《九辯》等)
+- **100 Han-Wei-Six Dynasties verse slices** (漢魏六朝詩 — 《古詩十九首》、漢魏樂府、陶淵明、謝靈運、南北朝民歌等)
+- **67 Zhuangzi short passages** (莊子 — 內外雜篇)
+- **34 Shishuo Xinyu short passages** (世說新語)
+- **132 classical haiku** (江戶至近代公領域古典俳句 — 松尾芭蕉、與謝蕪村、小林一茶、加賀千代女、正岡子規、夏目漱石、芥川龍之介、種田山頭火等；作者均於 1951 年以前辭世), each annotated with original text, reading, literal gloss, and verified *kigo* (季語).
+- **64 classical seasonal waka** (萬葉至近代公領域古典和歌 — 《萬葉集》《古今和歌集》《小倉百人一首》《新古今和歌集》、良寬、正岡子規、與謝野晶子、石川啄木等；均附讀音、直譯與季語).
 
 Zero preaching, zero commentary. Every card shows author, era/year, and work title. Zero accounts, zero uploads, zero external runtime CDNs.
 
 ## Features
 
-- **Warm xuan-paper & Mincho typography:** Monospace counter (`001 / 138`), form label, generous breathing room, and mandatory bottom attribution bar (`author · era · title`).
+- **Warm xuan-paper & Mincho typography:** 4-digit monospace counter (`0001 / 1060`), form label, generous breathing room, and mandatory bottom attribution bar (`author · era · title`).
 - **One-hand bottom action dock:**
-  - **抽下一句 / Draw next** — full-deck Fisher-Yates shuffle without repeats until all 138 slices are read, with a subtle optional page-turn sound.
+  - **抽下一句 / Draw next** — full-deck Fisher-Yates shuffle without repeats until all 1,060 slices are read, with a subtle optional page-turn sound.
   - **Google 深挖 ↗ / Explore on Google ↗** — opens a curated search query for the full poem text and historical background in a new tab.
   - **分享這一句 / Share this verse** — locks the card with a `#verse-id` URL hash so anyone opening the link lands directly on the same slice.
-- **Minimal mode & bilingual literal gloss toggle inside `?`:** In `zh-TW` / `zh-CN`, Tang, Song, and Zhuangzi stay pure original text by default (while haiku always show reading, literal gloss, and *kigo*). Toggle bilingual literal gloss anytime without adding commentary.
+- **Minimal mode & bilingual literal gloss toggle inside `?`:** In `zh-TW` / `zh-CN`, Chinese classics stay pure original text by default (while haiku and waka always show reading, literal gloss, and *kigo*). Toggle bilingual literal gloss anytime without adding commentary.
 - **Local bookmarks inside `?`:** Save favorites from the card corner and revisit, jump back to, or remove them (with Undo) inside the Help dialog. Saved strictly on your device.
 - **18-language interface shell:** Full curated texts in Traditional Chinese and English, with controls, Help, sharing, and install instructions localized in 18 languages (including RTL Arabic).
 - **Offline & portable:** Service Worker caching with separate browser/installed update modes, plus a single-file portable `offline.html` download (`Ctrl+S` / `⌘S`).

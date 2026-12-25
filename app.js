@@ -120,8 +120,9 @@ function glossKey(lang) {
   return lang === 'zh-TW' || lang === 'zh-CN' ? 'zh' : 'en';
 }
 
-function pad3(n) {
-  return String(n).padStart(3, '0');
+function padIndex(n) {
+  const width = Math.max(4, String(ALL_VERSES.length).length);
+  return String(n).padStart(width, '0');
 }
 
 function showToast(text, onUndo) {
@@ -213,7 +214,7 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=one-verse&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
 }
@@ -229,14 +230,16 @@ function renderCard(verse, animate) {
     const deckPos = state.deck.indexOf(verse.id);
     const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
 
-    document.getElementById('cardIndex').textContent = pad3(idxNum) + ' / ' + pad3(ALL_VERSES.length);
+    document.getElementById('cardIndex').textContent = padIndex(idxNum) + ' / ' + padIndex(ALL_VERSES.length);
     document.getElementById('cardForm').textContent = t['form_' + verse.form] || verse.form;
 
     const textEl = document.getElementById('verseText');
     textEl.replaceChildren();
     const totalChars = verse.lines.join('').length;
+    const isJapaneseVerse = verse.form === 'haiku' || verse.form === 'waka';
     textEl.classList.toggle('is-haiku', verse.form === 'haiku');
-    textEl.classList.toggle('is-long', verse.form !== 'haiku' && totalChars >= 22);
+    textEl.classList.toggle('is-waka', verse.form === 'waka');
+    textEl.classList.toggle('is-long', !isJapaneseVerse && totalChars >= 22);
     for (const line of verse.lines) {
       const span = document.createElement('span');
       span.className = 'verse-line';
@@ -245,7 +248,7 @@ function renderCard(verse, animate) {
     }
 
     const readingEl = document.getElementById('verseReading');
-    if (verse.form === 'haiku' && verse.reading) {
+    if (isJapaneseVerse && verse.reading) {
       readingEl.textContent = verse.reading;
       readingEl.hidden = false;
     } else {
@@ -254,7 +257,7 @@ function renderCard(verse, animate) {
     }
 
     const kigoEl = document.getElementById('verseKigo');
-    if (verse.form === 'haiku' && verse.kigo) {
+    if (isJapaneseVerse && verse.kigo) {
       const seasonLabel = t['season_' + verse.season] || verse.season;
       kigoEl.textContent = t.kigoPrefix + verse.kigo[gk] + ' · ' + seasonLabel;
       kigoEl.hidden = false;
@@ -263,11 +266,11 @@ function renderCard(verse, animate) {
       kigoEl.textContent = '';
     }
 
-    // Minimal mode leaves Tang/Song/Zhuangzi open to personal interpretation in zh-TW/zh-CN,
-    // while always showing literal gloss for haiku and for non-Chinese UI locales.
+    // Minimal mode leaves Chinese classics open to personal interpretation in zh-TW/zh-CN,
+    // while always showing literal gloss for haiku/waka and for non-Chinese UI locales.
     const glossEl = document.getElementById('verseGloss');
     const altEl = document.getElementById('verseGlossAlt');
-    const showPrimaryGloss = verse.form === 'haiku' || gk === 'en' || state.glossMode;
+    const showPrimaryGloss = isJapaneseVerse || gk === 'en' || state.glossMode;
     if (showPrimaryGloss) {
       glossEl.textContent = verse.gloss[gk];
       glossEl.hidden = false;

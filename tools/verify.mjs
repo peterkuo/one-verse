@@ -13,20 +13,22 @@ const { messages, detectLanguage } = req('../locales.js');
 const { VERSES } = req('../verses.js');
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
-test('one-verse dataset has >= 120 unique attested entries with mandatory attribution and haiku kigo', () => {
-  assert.ok(Array.isArray(VERSES) && VERSES.length >= 120, 'Expected >= 120 verses, got ' + VERSES?.length);
+test('one-verse dataset has >= 1000 unique attested entries preserving v001 IDs with mandatory attribution and kigo', () => {
+  assert.ok(Array.isArray(VERSES) && VERSES.length >= 1000, 'Expected >= 1000 verses, got ' + VERSES?.length);
   const ids = new Set();
   const texts = new Set();
-  const allowedForms = new Set(['tang', 'song', 'zhuangzi', 'haiku']);
-  const counts = { tang: 0, song: 0, zhuangzi: 0, haiku: 0 };
+  const allowedForms = new Set(['tang', 'song', 'yuan', 'shijing', 'chuci', 'hanwei', 'zhuangzi', 'shishuo', 'haiku', 'waka']);
+  const counts = { tang: 0, song: 0, yuan: 0, shijing: 0, chuci: 0, hanwei: 0, zhuangzi: 0, shishuo: 0, haiku: 0, waka: 0 };
+  const norm = lines => lines.join('').replace(/[\s，。？！、；：「」『』（）—…·,.!?;:'"’“”《》]/g, '');
+  const banned = ['加油吧', '正能量', '人生啟發', '告訴我們', '其實你', '你要學會', '成功秘訣', '幸福其實'];
   for (const v of VERSES) {
     assert.match(v.id, /^[a-z0-9-]+$/);
     assert.ok(!ids.has(v.id), 'Duplicate id: ' + v.id);
-    const key = v.lines.join('').replace(/\s+/g, '');
+    const key = norm(v.lines);
     assert.ok(!texts.has(key), 'Duplicate verse text: ' + key);
     ids.add(v.id);
     texts.add(key);
-    assert.ok(allowedForms.has(v.form), v.id + ' invalid form');
+    assert.ok(allowedForms.has(v.form), v.id + ' invalid form: ' + v.form);
     counts[v.form]++;
     assert.ok(Array.isArray(v.lines) && v.lines.length >= 1 && v.lines.every(s => typeof s === 'string' && s.trim()), v.id + ' lines');
     assert.ok(v.author?.zh?.trim() && v.author?.en?.trim(), v.id + ' author');
@@ -34,17 +36,33 @@ test('one-verse dataset has >= 120 unique attested entries with mandatory attrib
     assert.ok(v.title?.zh?.trim() && v.title?.en?.trim(), v.id + ' title');
     assert.ok(v.gloss?.zh?.trim() && v.gloss?.en?.trim(), v.id + ' gloss');
     assert.ok(v.query?.trim(), v.id + ' query');
+    for (const b of banned) assert.ok(!v.gloss.zh.includes(b), v.id + ' banned gloss phrase: ' + b);
     if (v.form === 'haiku') {
       assert.equal(v.lines.length, 3, v.id + ' haiku must have 3 lines');
       assert.ok(v.reading?.trim(), v.id + ' haiku reading');
       assert.ok(v.kigo?.zh?.trim() && v.kigo?.en?.trim(), v.id + ' haiku kigo');
       assert.ok(['spring', 'summer', 'autumn', 'winter'].includes(v.season), v.id + ' haiku season');
     }
+    if (v.form === 'waka') {
+      assert.equal(v.lines.length, 5, v.id + ' waka must have 5 lines');
+      assert.ok(v.reading?.trim(), v.id + ' waka reading');
+      assert.ok(v.kigo?.zh?.trim() && v.kigo?.en?.trim(), v.id + ' waka kigo');
+      assert.ok(['spring', 'summer', 'autumn', 'winter'].includes(v.season), v.id + ' waka season');
+    }
   }
-  assert.ok(counts.tang >= 40, 'tang count ' + counts.tang);
-  assert.ok(counts.song >= 28, 'song count ' + counts.song);
-  assert.ok(counts.zhuangzi >= 20, 'zhuangzi count ' + counts.zhuangzi);
-  assert.ok(counts.haiku >= 30, 'haiku count ' + counts.haiku);
+  assert.ok(counts.tang >= 200, 'tang count ' + counts.tang);
+  assert.ok(counts.song >= 120, 'song count ' + counts.song);
+  assert.ok(counts.yuan >= 40, 'yuan count ' + counts.yuan);
+  assert.ok(counts.shijing >= 50, 'shijing count ' + counts.shijing);
+  assert.ok(counts.chuci >= 30, 'chuci count ' + counts.chuci);
+  assert.ok(counts.hanwei >= 80, 'hanwei count ' + counts.hanwei);
+  assert.ok(counts.zhuangzi >= 50, 'zhuangzi count ' + counts.zhuangzi);
+  assert.ok(counts.shishuo >= 30, 'shishuo count ' + counts.shishuo);
+  assert.ok(counts.haiku >= 100, 'haiku count ' + counts.haiku);
+  assert.ok(counts.waka >= 50, 'waka count ' + counts.waka);
+  // Original v001 anchors must keep their exact opening indices so old #id links never break
+  assert.equal(VERSES[0].id, 'wangwei-zhongnan');
+  assert.equal(VERSES[137].id, 'kikaku-meigetsu');
 });
 
 test('manual update instructions require a visible update control', () => {
@@ -103,7 +121,7 @@ test('cache and home screen assets are local', () => {
   const files = new Set();
   const self = { registration: { scope: 'https://example.org/one-verse/' }, addEventListener() {} };
   runInNewContext(read('sw.js') + '\nfor (const f of files) seen.add(f);',
-    { self, seen: files, importScripts() {}, RELEASE: 'v001' });
+    { self, seen: files, importScripts() {}, RELEASE: 'v002' });
   for (const f of files) assert.ok(f.startsWith('./') && existsSync(f), f);
   for (const [, url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) assert.ok(files.has(url), url);
   const manifest = JSON.parse(read('manifest.webmanifest'));
@@ -226,7 +244,7 @@ test('preview server allows every local asset referenced by index.html and sw.js
   const files = new Set();
   const self = { registration: { scope: 'https://example.org/one-verse/' }, addEventListener() {} };
   runInNewContext(read('sw.js') + '\nfor (const f of files) seen.add(f);',
-    { self, seen: files, importScripts() {}, RELEASE: 'v001' });
+    { self, seen: files, importScripts() {}, RELEASE: 'v002' });
   for (const [, url] of read('index.html').matchAll(/(?:href|src)="(\.\/[^"]+)"/g)) files.add(url);
   for (const f of files) {
     if (f === './') continue;

@@ -1,0 +1,5164 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f7f1e3">
+  <meta name="description" content="One Verse — 138 public-domain slices of Tang poetry, Song ci, Zhuangzi, and Edo haiku on a warm xuan-paper card. Zero commentary, offline-ready, zero uploads.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One Verse · 一句古詩">
+  <meta property="og:description" content="One classical slice at a time — Tang couplets, Song ci, Zhuangzi, and Edo haiku on quiet xuan paper. Works offline with zero uploads.">
+  <title>One Verse · 一句古詩</title>
+  <meta name="robots" content="noindex">
+  <style>
+/* One Verse — warm xuan-paper & Mincho typography aesthetic (TASTE.md compliant, zero CDN). */
+:root {
+  --bg: #f7f1e3;
+  --surface: #fdfaf2;
+  --surface-alt: #efe7d5;
+  --ink: #1f1c18;
+  --ink-muted: #595047;
+  --ink-soft: #6b6156;
+  --accent: #8b3d30;
+  --accent-hover: #733025;
+  --accent-ink: #fdfaf2;
+  --seal: #9e4435;
+  --line: rgba(31, 28, 24, 0.12);
+  --line-strong: rgba(31, 28, 24, 0.24);
+  --radius: 12px;
+  --radius-sm: 10px;
+  --tap-min: 44px;
+  --top-gap: 10px;
+  --shadow-card: 0 1px 2px rgba(31, 28, 24, 0.04), 0 14px 36px rgba(31, 28, 24, 0.06);
+  --font-mincho: "Noto Serif TC", "Source Han Serif TC", "Songti TC", "Yu Mincho", "Hiragino Mincho ProN", "PMingLiU", "MingLiU", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Subtle warm xuan-paper fiber & soft vignette (pure CSS gradients, zero assets) */
+body {
+  background-image:
+    radial-gradient(ellipse at 25% 0%, rgba(255, 252, 244, 0.65), transparent 58%),
+    radial-gradient(ellipse at 85% 100%, rgba(139, 61, 48, 0.04), transparent 52%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(31, 28, 24, 0.009) 0px,
+      rgba(31, 28, 24, 0.009) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      rgba(31, 28, 24, 0.011) 0px,
+      rgba(31, 28, 24, 0.011) 1px,
+      transparent 1px,
+      transparent 5px
+    );
+}
+
+.shell {
+  min-height: 100dvh;
+  max-width: 780px;
+  margin: 0 auto;
+  padding:
+    calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(16px, env(safe-area-inset-right, 0px))
+    calc(env(safe-area-inset-bottom, 0px) + 18px)
+    max(16px, env(safe-area-inset-left, 0px));
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(14px, 2.6vh, 28px);
+}
+
+/* --- Top Header --- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap-min);
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  min-width: 0;
+}
+
+.app-title {
+  font-family: var(--font-mincho);
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.version-line {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+
+.version-line small {
+  font-size: inherit;
+}
+
+.byline {
+  opacity: 0.9;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+#language {
+  min-height: var(--tap-min);
+  min-width: 112px;
+  max-width: 164px;
+  padding-inline: 12px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.icon-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.icon-btn:hover, #language:hover {
+  border-color: var(--line-strong);
+  background-color: #fffef9;
+}
+
+/* --- Main Xuan-Paper Card --- */
+.stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.paper-card {
+  width: 100%;
+  min-height: clamp(330px, 55dvh, 500px);
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+  padding: clamp(18px, 3vw, 28px) clamp(20px, 4.5vw, 50px) clamp(22px, 3.6vw, 32px);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+/* Faint inner hairline frame suggesting a thread-bound poetry folio */
+.paper-card::before {
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(31, 28, 24, 0.055);
+  border-radius: 7px;
+  pointer-events: none;
+}
+
+.paper-card.is-turning {
+  opacity: 0;
+  transform: translateY(7px);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: var(--tap-min);
+  position: relative;
+  z-index: 1;
+}
+
+.card-index {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.card-form {
+  font-family: var(--font-mincho);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  border: 1px solid rgba(139, 61, 48, 0.28);
+  background-color: rgba(139, 61, 48, 0.05);
+  border-radius: 4px;
+  padding: 2px 9px;
+  white-space: nowrap;
+}
+
+.bookmark-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin-inline-end: -10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.bookmark-btn:hover {
+  color: var(--ink);
+  background-color: rgba(31, 28, 24, 0.04);
+}
+
+.bookmark-btn[aria-pressed="true"] {
+  color: var(--seal);
+}
+
+.bookmark-btn[aria-pressed="true"] svg {
+  fill: var(--seal);
+}
+
+.card-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: clamp(26px, 5.5vh, 52px) 0 clamp(20px, 4vh, 36px);
+  position: relative;
+  z-index: 1;
+}
+
+.verse-text {
+  margin: 0;
+  font-family: var(--font-mincho);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 5.1vw, 2.72rem);
+  line-height: 1.72;
+  letter-spacing: 0.09em;
+  color: var(--ink);
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: keep-all;
+}
+
+.verse-text.is-haiku {
+  font-size: clamp(1.62rem, 4.6vw, 2.42rem);
+  line-height: 1.78;
+  letter-spacing: 0.12em;
+}
+
+.verse-text.is-long {
+  font-size: clamp(1.4rem, 3.8vw, 2.08rem);
+  line-height: 1.75;
+  letter-spacing: 0.06em;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+
+.verse-line {
+  display: block;
+}
+
+.verse-reading {
+  margin: 14px 0 0;
+  font-family: var(--font-mincho);
+  font-style: italic;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-soft);
+  max-width: 38em;
+}
+
+.verse-kigo {
+  margin: 12px 0 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 61, 48, 0.24);
+  background-color: rgba(139, 61, 48, 0.045);
+  color: var(--accent);
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+.verse-gloss {
+  margin: 18px 0 0;
+  max-width: 34em;
+  font-size: clamp(0.95rem, 2.1vw, 1.06rem);
+  line-height: 1.68;
+  color: var(--ink-muted);
+}
+
+.verse-gloss-alt {
+  margin: 8px 0 0;
+  max-width: 36em;
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--ink-soft);
+}
+
+/* Mandatory quiet attribution bar (author · era · title) */
+.card-attr {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.seal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1.5px;
+  background-color: var(--seal);
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.attr-line {
+  margin: 0;
+  font-family: var(--font-mincho);
+  font-size: 0.92rem;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.attr-author {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.attr-sep {
+  margin-inline: 6px;
+  color: var(--ink-soft);
+  opacity: 0.7;
+}
+
+.attr-title {
+  font-style: normal;
+  color: var(--ink-muted);
+}
+
+/* --- Bottom Thumb Action Dock --- */
+.dock {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  gap: 10px;
+}
+
+.btn {
+  min-height: 50px;
+  padding: 0 16px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 0.93rem;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.btn-secondary:hover {
+  border-color: var(--line-strong);
+  background-color: #fffef9;
+}
+
+.arrow-out {
+  font-size: 0.9em;
+  opacity: 0.72;
+}
+
+/* --- Focus rings (WCAG visible focus) --- */
+:is(button, a, select, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* --- Non-shifting Toast --- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+  transform: translateX(-50%);
+  background-color: var(--ink);
+  color: var(--surface);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 24px rgba(31, 28, 24, 0.24);
+  z-index: 40;
+  max-width: calc(100vw - 32px);
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+.toast-undo {
+  border: 0;
+  background: transparent;
+  color: #f0c2b2;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 2px;
+  min-height: 28px;
+}
+
+/* --- Global Error Escape Banner --- */
+.error-banner {
+  position: fixed;
+  inset-inline: 16px;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 18px;
+  background-color: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 32px rgba(31, 28, 24, 0.16);
+  z-index: 60;
+}
+
+.error-banner[hidden] {
+  display: none;
+}
+
+.error-banner p {
+  margin: 0 0 10px;
+  font-size: 0.9rem;
+}
+
+.error-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.error-actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* --- Help / Bookmarks / Settings Dialog --- */
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 20px 22px calc(22px + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(31, 28, 24, 0.24);
+  overflow-y: auto;
+}
+
+dialog::backdrop {
+  background-color: rgba(31, 28, 24, 0.36);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 600;
+}
+
+.dialog-section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.dialog-section h3 {
+  margin: 0 0 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.section-head h3 {
+  margin: 0;
+}
+
+.count-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--accent);
+  background: rgba(139, 61, 48, 0.09);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+
+.muted-text, .muted-small {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.88rem;
+}
+
+.muted-small {
+  font-size: 0.81rem;
+  line-height: 1.5;
+  margin-top: 8px;
+}
+
+.bookmark-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bookmark-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 6px 4px 10px;
+  background: var(--bg);
+}
+
+.bookmark-jump {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.bookmark-jump strong {
+  font-family: var(--font-mincho);
+  font-size: 0.96rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-jump span {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-del {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 1.15rem;
+  cursor: pointer;
+}
+
+.bookmark-del:hover {
+  color: var(--accent);
+  background-color: rgba(139, 61, 48, 0.08);
+}
+
+.pref-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--tap-min);
+}
+
+.chip-btn {
+  min-height: 40px;
+  min-width: 88px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.chip-btn[aria-pressed="true"] {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.full-btn {
+  width: 100%;
+  min-height: var(--tap-min);
+  margin-bottom: 10px;
+}
+
+#update[hidden] {
+  display: none;
+}
+
+#updateStatus {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+.guide-p {
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+  line-height: 1.62;
+  color: var(--ink);
+}
+
+.guide-p:last-child {
+  margin-bottom: 0;
+}
+
+.download-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--tap-min);
+  margin: 10px 0 8px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.download-link small {
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.install-section h3 {
+  margin-top: 14px;
+}
+
+#versions {
+  margin: 12px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background-color: var(--bg);
+}
+
+#versions summary {
+  cursor: pointer;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.current-version {
+  font-size: 0.84rem;
+  margin-top: 6px;
+}
+
+#pastVersions {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+#pastVersions li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+}
+
+#pastVersions li div, #pastVersions li span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#pastVersions a {
+  color: var(--accent);
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.dialog-footer {
+  padding-top: 16px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.footer-links a {
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 0.86rem;
+}
+
+dialog details pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  background: var(--bg);
+  padding: 10px;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+
+/* --- Mobile Portrait --- */
+@media (max-width: 640px) {
+  #language {
+    min-width: 7.4rem;
+    max-width: 8.6rem;
+    font-size: 0.84rem;
+  }
+
+  .brand-group {
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .dock {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .btn-primary {
+    grid-column: 1 / -1;
+    min-height: 52px;
+  }
+
+  .btn-secondary {
+    min-height: 48px;
+    font-size: 0.87rem;
+    padding: 0 10px;
+  }
+
+  .paper-card {
+    min-height: clamp(310px, 52dvh, 460px);
+    padding: 14px 18px 20px;
+  }
+
+  .paper-card::before {
+    inset: 8px;
+  }
+
+  .verse-text {
+    font-size: clamp(1.52rem, 6.4vw, 2.2rem);
+    letter-spacing: 0.06em;
+  }
+
+  .verse-text.is-haiku {
+    font-size: clamp(1.48rem, 6vw, 2.1rem);
+  }
+
+  .verse-text.is-long {
+    font-size: clamp(1.24rem, 5vw, 1.72rem);
+    letter-spacing: 0.03em;
+  }
+
+  .attr-line {
+    font-size: 0.84rem;
+    letter-spacing: 0.03em;
+  }
+}
+
+/* --- Mobile Landscape (e.g. 844x390) --- */
+@media (max-height: 500px) and (min-width: 560px) {
+  .shell {
+    gap: 10px;
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 10px);
+  }
+
+  .paper-card {
+    min-height: 215px;
+    padding: 10px 26px 14px;
+  }
+
+  .card-body {
+    padding: 8px 0 10px;
+  }
+
+  .verse-text {
+    font-size: clamp(1.4rem, 3.8vw, 1.95rem);
+    line-height: 1.5;
+  }
+
+  .verse-text.is-haiku,
+  .verse-text.is-long {
+    font-size: clamp(1.24rem, 3.2vw, 1.65rem);
+    line-height: 1.48;
+  }
+
+  .verse-reading {
+    margin-top: 6px;
+    font-size: 0.8rem;
+  }
+
+  .verse-kigo {
+    margin-top: 6px;
+    font-size: 0.72rem;
+  }
+
+  .verse-gloss {
+    margin-top: 8px;
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+
+  .card-attr {
+    padding-top: 8px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+}
+
+/* --- Respect Reduced Motion --- */
+@media (prefers-reduced-motion: reduce) {
+  .paper-card, .btn, .icon-btn, .bookmark-btn {
+    transition: none;
+  }
+  .paper-card.is-turning {
+    transform: none;
+  }
+}
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" class="app-title">一句古詩</strong>
+        <span class="version-line" dir="ltr"><small id="version">v001 · Beta</small> <span class="byline">by TaiOne</span></span>
+      </div>
+      <div class="top-controls">
+        <select id="language" aria-label="語言"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <article id="card" class="paper-card" aria-live="polite" aria-atomic="true">
+        <div class="card-head">
+          <span id="cardIndex" class="card-index" dir="ltr">001 / 138</span>
+          <div class="card-meta">
+            <span id="cardForm" class="card-form"></span>
+            <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="加入書籤" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <h1 id="verseText" class="verse-text" dir="auto"></h1>
+          <p id="verseReading" class="verse-reading" dir="ltr" hidden></p>
+          <p id="verseKigo" class="verse-kigo" dir="auto" hidden></p>
+          <p id="verseGloss" class="verse-gloss" dir="auto" hidden></p>
+          <p id="verseGlossAlt" class="verse-gloss-alt" dir="auto" hidden></p>
+        </div>
+
+        <footer class="card-attr">
+          <span class="seal-dot" aria-hidden="true"></span>
+          <p class="attr-line" dir="auto">
+            <span id="verseAuthor" class="attr-author"></span>
+            <span class="attr-sep" aria-hidden="true">·</span>
+            <span id="verseEra" class="attr-era"></span>
+            <span class="attr-sep" aria-hidden="true">·</span>
+            <cite id="verseTitle" class="attr-title"></cite>
+          </p>
+        </footer>
+      </article>
+    </main>
+
+    <nav class="dock" aria-label="Card actions">
+      <button id="nextBtn" type="button" class="btn btn-primary">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 7h4l3 5-3 5H4"></path>
+          <path d="M20 7h-4l-2 3.2"></path>
+          <path d="M16 17h4"></path>
+          <path d="M18 5l2 2-2 2"></path>
+          <path d="M18 15l2 2-2 2"></path>
+        </svg>
+        <span data-text="nextCard">抽下一句</span>
+      </button>
+      <a id="searchBtn" class="btn btn-secondary" href="#search" target="_blank" rel="noopener noreferrer">
+        <span data-text="searchGoogle">Google 深挖</span>
+        <span class="arrow-out" aria-hidden="true">↗</span>
+      </a>
+      <button id="shareBtn" type="button" class="btn btn-secondary">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3.5v11"></path>
+          <path d="M8 7.5l4-4 4 4"></path>
+          <path d="M5 13.5v5a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-5"></path>
+        </svg>
+        <span data-text="shareCard">分享這一句</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" class="toast-undo" hidden data-text="bookmarkUndo">復原</button>
+  </div>
+
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <p data-text="errorFallback">發生非預期錯誤，你的書籤與資料仍然安全。</p>
+    <div class="error-actions">
+      <button id="errorReload" type="button" data-text="errorReload">重新載入</button>
+      <button id="errorReset" type="button" data-text="errorReset">重設設定</button>
+    </div>
+  </div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">使用說明</h2>
+      <button id="close" class="icon-btn" aria-label="關閉">×</button>
+    </form>
+
+    <section class="dialog-section">
+      <div class="section-head">
+        <h3 data-text="bookmarkTitle">本機書籤收藏</h3>
+        <span id="bookmarkCount" class="count-pill" dir="ltr">0</span>
+      </div>
+      <p id="bookmarkEmpty" class="muted-text" data-text="bookmarkEmpty"></p>
+      <ul id="bookmarkList" class="bookmark-list"></ul>
+    </section>
+
+    <section class="dialog-section">
+      <h3 data-text="prefsTitle">偏好設定</h3>
+      <div class="pref-row">
+        <span data-text="soundLabel">翻頁音效</span>
+        <button id="soundToggle" type="button" class="chip-btn" aria-pressed="true">開啟</button>
+      </div>
+      <div class="pref-row">
+        <span data-text="glossLabel">簡譯與雙語</span>
+        <button id="glossToggle" type="button" class="chip-btn" aria-pressed="false">留白</button>
+      </div>
+      <p class="muted-small" data-text="glossNote"></p>
+    </section>
+
+    <section class="dialog-section">
+      <h3 data-text="guideTitle">使用方式</h3>
+      <p class="guide-p" data-text="guideShuffle"></p>
+      <p class="guide-p" data-text="guideBookmark"></p>
+      <p class="guide-p" data-text="guideShare"></p>
+      <p class="guide-p" data-text="guideShortcuts"></p>
+      <p class="guide-p" data-text="guidePrivacy"></p>
+    </section>
+
+    <p class="guide-p" data-text="fixedVersion"></p>
+
+    <footer class="dialog-footer">
+      <p class="muted-small" data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=one-verse&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">回報問題／建議／敲碗</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">查看 TaiOne 的其他應用程式 ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appName": "One Verse",
+    "appDesc": "138 public-domain slices of Tang poetry, Song ci, Zhuangzi, and Edo haiku on a warm xuan-paper card. Zero commentary, offline-ready, zero uploads.",
+    "nextCard": "Draw next",
+    "searchGoogle": "Explore on Google",
+    "shareCard": "Share this verse",
+    "bookmarkAdd": "Save bookmark",
+    "bookmarkRemove": "Remove bookmark",
+    "bookmarkTitle": "Saved verses",
+    "bookmarkEmpty": "No saved verses yet. Tap the bookmark icon on any card to keep it here locally.",
+    "bookmarkRemoveLabel": "Remove",
+    "bookmarkUndo": "Undo",
+    "savedBookmark": "Saved to local bookmarks.",
+    "removedBookmark": "Removed from bookmarks.",
+    "prefsTitle": "Preferences",
+    "soundLabel": "Page turn sound",
+    "soundOn": "On",
+    "soundOff": "Off",
+    "glossLabel": "Translation display",
+    "glossMinimal": "Minimal",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Tang, Song, and Zhuangzi slices carry zero preaching or commentary; haiku always include reading, literal gloss, and kigo. UI supports 18 languages.",
+    "guideTitle": "How to use",
+    "guideShuffle": "Tap Draw next to read all 138 classical slices in a shuffled deck with no repeats until every card has appeared.",
+    "guideBookmark": "Bookmark favorites on the card corner and revisit them anytime right here. Everything stays only on this device.",
+    "guideShare": "Share this verse locks a link with #verse-id so anyone opening it lands directly on the same card.",
+    "guideShortcuts": "Keyboard: Space / → draws next, B toggles bookmark, S shares, ? opens Help, Esc closes, Ctrl/⌘+S saves offline HTML.",
+    "guidePrivacy": "Zero accounts, zero tracking of saved verses or clicks, zero external CDNs. Use it offline anytime.",
+    "otherApps": "Explore other apps by TaiOne ↗",
+    "otherAppsAria": "Explore other apps by TaiOne (opens in a new tab)",
+    "copied": "Link copied.",
+    "shareFailed": "Could not copy link. Copy the address bar URL instead.",
+    "cycleDone": "Deck complete — freshly shuffled.",
+    "errorFallback": "Something unexpected happened. Your saved verses remain untouched.",
+    "errorReload": "Reload",
+    "errorReset": "Reset settings",
+    "form_tang": "Tang Poetry",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Edo Haiku",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Spring",
+    "season_summer": "Summer",
+    "season_autumn": "Autumn",
+    "season_winter": "Winter",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "appName": "一句古詩",
+    "appDesc": "收錄 138 則公領域唐詩、宋詞、莊子短句與江戶古典俳句，溫潤宣紙與明體排版，不附說教賞析、保留留白，可完全離線使用。",
+    "nextCard": "抽下一句",
+    "searchGoogle": "Google 深挖",
+    "shareCard": "分享這一句",
+    "bookmarkAdd": "加入書籤",
+    "bookmarkRemove": "取消書籤",
+    "bookmarkTitle": "本機書籤收藏",
+    "bookmarkEmpty": "還沒有收藏任何詩句。點選紙卡右上角的書籤圖示，就會安靜保存在這台裝置裡。",
+    "bookmarkRemoveLabel": "移除",
+    "bookmarkUndo": "復原",
+    "savedBookmark": "已收藏至本機書籤。",
+    "removedBookmark": "已移除書籤。",
+    "prefsTitle": "偏好設定",
+    "soundLabel": "翻頁音效",
+    "soundOn": "開啟",
+    "soundOff": "靜音",
+    "glossLabel": "簡譯與雙語",
+    "glossMinimal": "留白",
+    "glossBoth": "繁中 + EN",
+    "glossNote": "留白模式保留唐詩、宋詞與莊子純粹原文（俳句一律附簡譯與季語）；切換雙語可同時檢視中英直譯，零說教賞析。外殼支援 18 種語系。",
+    "guideTitle": "使用方式",
+    "guideShuffle": "按「抽下一句」會以整副洗牌順序閱讀全部 138 則經典切片，抽完一輪前絕不重複。",
+    "guideBookmark": "輕點紙卡右上角的書籤即可收藏，所有書籤都在這裡管理，隨時點選即可跳回原卡。",
+    "guideShare": "「分享這一句」會將目前詩句鎖定在網址 #id，對方打開就能直接看見同一張紙卡。",
+    "guideShortcuts": "鍵盤快捷鍵：空白鍵 / → 抽下一句、B 收藏、S 分享、? 開啟說明、Esc 關閉、Ctrl/⌘+S 下載離線版。",
+    "guidePrivacy": "零帳號、零上傳、零外部 CDN，不追蹤你的閱讀與書籤，斷網也能完整使用。",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "otherAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "copied": "已複製該句專屬連結。",
+    "shareFailed": "無法自動複製，請直接複製網址列。",
+    "cycleDone": "一輪抽完，已重新洗牌。",
+    "errorFallback": "發生非預期錯誤，你的書籤與資料仍然安全。",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定",
+    "form_tang": "唐詩",
+    "form_song": "宋詞",
+    "form_zhuangzi": "莊子",
+    "form_haiku": "俳句",
+    "kigoPrefix": "季語：",
+    "season_spring": "春",
+    "season_summer": "夏",
+    "season_autumn": "秋",
+    "season_winter": "冬",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appName": "一句古诗",
+    "appDesc": "收录 138 则公有领域唐诗、宋词、庄子短句与江户古典俳句，温润宣纸排版，无说教赏析，可离线阅读。",
+    "nextCard": "抽下一句",
+    "searchGoogle": "Google 深挖",
+    "shareCard": "分享这一句",
+    "bookmarkAdd": "加入书签",
+    "bookmarkRemove": "取消书签",
+    "bookmarkTitle": "本地书签收藏",
+    "bookmarkEmpty": "暂无收藏。点击卡片右上角书签图标即可保存在本机。",
+    "bookmarkRemoveLabel": "移除",
+    "bookmarkUndo": "撤销",
+    "savedBookmark": "已加入本地书签。",
+    "removedBookmark": "已移除书签。",
+    "prefsTitle": "偏好设置",
+    "soundLabel": "翻页音效",
+    "soundOn": "开启",
+    "soundOff": "静音",
+    "glossLabel": "简译与双语",
+    "glossMinimal": "留白",
+    "glossBoth": "繁中 + EN",
+    "glossNote": "留白模式保留唐诗、宋词与庄子纯粹原文（俳句附简译与季语）；切换双语可同时查看直译。界面支持 18 种语言。",
+    "guideTitle": "使用方式",
+    "guideShuffle": "点击“抽下一句”，按洗牌顺序浏览全部 138 则经典切片，一轮内不重复。",
+    "guideBookmark": "点击卡片右上角书签即可收藏，全部书签仅保存于本机。",
+    "guideShare": "“分享这一句”会以 #id 锁定当前卡片，打开即可直达。",
+    "guideShortcuts": "快捷键：空格 / → 下一句、B 收藏、S 分享、? 帮助、Esc 关闭、Ctrl/⌘+S 下载离线版。",
+    "guidePrivacy": "无账号、零上传、无外部 CDN，离线即可完整使用。",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "otherAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "copied": "已复制该句链接。",
+    "shareFailed": "无法自动复制，请复制地址栏链接。",
+    "cycleDone": "一轮已看完，已重新洗牌。",
+    "errorFallback": "发生意外错误，你的书签仍安全保存在本机。",
+    "errorReload": "重新加载",
+    "errorReset": "重置设置",
+    "form_tang": "唐诗",
+    "form_song": "宋词",
+    "form_zhuangzi": "庄子",
+    "form_haiku": "俳句",
+    "kigoPrefix": "季语：",
+    "season_spring": "春",
+    "season_summer": "夏",
+    "season_autumn": "秋",
+    "season_winter": "冬",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。"
+  },
+  "ja": {
+    "name": "日本語",
+    "appName": "一句の古詩",
+    "appDesc": "唐詩・宋詞・荘子・江戸俳句の名句138篇を、宣紙風の静かなカードでめくるオフライン詩選アプリ。",
+    "nextCard": "次の一句",
+    "searchGoogle": "Google で調べる",
+    "shareCard": "この一句を共有",
+    "bookmarkAdd": "しおりに保存",
+    "bookmarkRemove": "しおりを外す",
+    "bookmarkTitle": "保存した一句",
+    "bookmarkEmpty": "まだ保存されていません。カード右上のしおりアイコンで端末内に保存できます。",
+    "bookmarkRemoveLabel": "削除",
+    "bookmarkUndo": "元に戻す",
+    "savedBookmark": "しおりに保存しました。",
+    "removedBookmark": "しおりを外しました。",
+    "prefsTitle": "設定",
+    "soundLabel": "ページをめくる音",
+    "soundOn": "オン",
+    "soundOff": "オフ",
+    "glossLabel": "訳文の表示",
+    "glossMinimal": "単一",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "講釈や説教は添えず原文の余白を保ちます（俳句には読み・直訳・季語を表示）。操作は18言語に対応します。",
+    "guideTitle": "使い方",
+    "guideShuffle": "「次の一句」で全138篇を重複なくシャッフル順にめくれます。",
+    "guideBookmark": "カード右上のしおりで保存し、ここからいつでも見返せます。保存先は端末内のみです。",
+    "guideShare": "「この一句を共有」は #id 付きURLで同じカードに直接開けるリンクを作ります。",
+    "guideShortcuts": "Space / → 次へ、B しおり、S 共有、? ヘルプ、Esc 閉じる、Ctrl/⌘+S オフライン保存。",
+    "guidePrivacy": "アカウント不要・送信ゼロ・外部CDNなし。オフラインでも動作します。",
+    "otherApps": "TaiOne の他のアプリを見る ↗",
+    "otherAppsAria": "TaiOne の他のアプリを見る（新しいタブで開く）",
+    "copied": "リンクをコピーしました。",
+    "shareFailed": "コピーできませんでした。アドレスバーからコピーしてください。",
+    "cycleDone": "全138篇を表示したためシャッフルし直しました。",
+    "errorFallback": "予期しないエラーが発生しましたが、保存データは安全です。",
+    "errorReload": "再読み込み",
+    "errorReset": "設定を初期化",
+    "form_tang": "唐詩",
+    "form_song": "宋詞",
+    "form_zhuangzi": "荘子",
+    "form_haiku": "江戸俳句",
+    "kigoPrefix": "季語：",
+    "season_spring": "春",
+    "season_summer": "夏",
+    "season_autumn": "秋",
+    "season_winter": "冬",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+  },
+  "ko": {
+    "name": "한국어",
+    "appName": "한 구절 고시",
+    "appDesc": "당시·송사·장자·에도 하이쿠 138편을 한지 카드 한 장에 담은 오프라인 시선 앱.",
+    "nextCard": "다음 구절",
+    "searchGoogle": "Google 검색",
+    "shareCard": "이 구절 공유",
+    "bookmarkAdd": "북마크 저장",
+    "bookmarkRemove": "북마크 해제",
+    "bookmarkTitle": "저장한 구절",
+    "bookmarkEmpty": "아직 저장한 구절이 없습니다. 카드 오른쪽 위 북마크 아이콘으로 기기에 보관하세요.",
+    "bookmarkRemoveLabel": "삭제",
+    "bookmarkUndo": "실행 취소",
+    "savedBookmark": "북마크에 저장했습니다.",
+    "removedBookmark": "북마크에서 삭제했습니다.",
+    "prefsTitle": "환경설정",
+    "soundLabel": "책장 넘김 소리",
+    "soundOn": "켜기",
+    "soundOff": "끄기",
+    "glossLabel": "번역 표시",
+    "glossMinimal": "단일",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "설교나 해설 없이 원문의 여백을 유지하며 하이쿠에는 계어와 직역을 함께 표시합니다. 화면은 18개 언어를 지원합니다.",
+    "guideTitle": "사용 방법",
+    "guideShuffle": "‘다음 구절’로 138개 고전 구절을 중복 없이 셔플 순서대로 봅니다.",
+    "guideBookmark": "카드 오른쪽 위 북마크에 저장하고 여기서 언제든 다시 열 수 있습니다.",
+    "guideShare": "‘이 구절 공유’는 #id 링크로 같은 카드를 바로 열 수 있게 해 줍니다.",
+    "guideShortcuts": "단축키: Space / → 다음, B 북마크, S 공유, ? 도움말, Esc 닫기, Ctrl/⌘+S 오프라인 저장.",
+    "guidePrivacy": "계정 없음, 업로드 없음, 외부 CDN 없음. 오프라인에서도 작동합니다.",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "otherAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
+    "copied": "링크를 복사했습니다.",
+    "shareFailed": "복사하지 못했습니다. 주소창의 URL을 복사하세요.",
+    "cycleDone": "모든 구절을 보았습니다. 다시 섞었습니다.",
+    "errorFallback": "예상치 못한 오류가 발생했지만 저장한 구절은 안전합니다.",
+    "errorReload": "새로고침",
+    "errorReset": "설정 초기화",
+    "form_tang": "당시",
+    "form_song": "송사",
+    "form_zhuangzi": "장자",
+    "form_haiku": "에도 하이쿠",
+    "kigoPrefix": "계어: ",
+    "season_spring": "봄",
+    "season_summer": "여름",
+    "season_autumn": "가을",
+    "season_winter": "겨울",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "es": {
+    "name": "Español",
+    "appName": "Un Verso Antiguo",
+    "appDesc": "138 fragmentos clásicos de poesía Tang, Song ci, Zhuangzi y haiku Edo en tarjetas minimalistas, sin conexión.",
+    "nextCard": "Siguiente verso",
+    "searchGoogle": "Explorar en Google",
+    "shareCard": "Compartir tarjeta",
+    "bookmarkAdd": "Guardar marcador",
+    "bookmarkRemove": "Quitar marcador",
+    "bookmarkTitle": "Versos guardados",
+    "bookmarkEmpty": "Aún no has guardado versos. Toca el marcador en la tarjeta para conservarlo en este dispositivo.",
+    "bookmarkRemoveLabel": "Quitar",
+    "bookmarkUndo": "Deshacer",
+    "savedBookmark": "Guardado en marcadores locales.",
+    "removedBookmark": "Quitado de marcadores.",
+    "prefsTitle": "Preferencias",
+    "soundLabel": "Sonido de papel",
+    "soundOn": "Activado",
+    "soundOff": "Silencio",
+    "glossLabel": "Traducción",
+    "glossMinimal": "Simple",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Sin comentarios ni sermones; los haiku muestran lectura, traducción literal y kigo. Interfaz en 18 idiomas.",
+    "guideTitle": "Cómo usarlo",
+    "guideShuffle": "Pulsa Siguiente verso para recorrer las 138 piezas barajadas sin repetir hasta completar el mazo.",
+    "guideBookmark": "Guarda tus favoritas en la esquina de la tarjeta. Todo permanece solo en tu dispositivo.",
+    "guideShare": "Compartir tarjeta crea un enlace con #id para abrir directamente el mismo verso.",
+    "guideShortcuts": "Atajos: Espacio / → siguiente, B marcador, S compartir, ? ayuda, Esc cerrar, Ctrl/⌘+S guardar HTML.",
+    "guidePrivacy": "Sin cuentas, sin envíos ni CDN externos. Funciona sin conexión.",
+    "otherApps": "Ver otras apps de TaiOne ↗",
+    "otherAppsAria": "Ver otras apps de TaiOne (abre una nueva pestaña)",
+    "copied": "Enlace copiado.",
+    "shareFailed": "No se pudo copiar. Copia la dirección del navegador.",
+    "cycleDone": "Mazo completado: barajado de nuevo.",
+    "errorFallback": "Ocurrió un error inesperado, pero tus versos guardados siguen intactos.",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer ajustes",
+    "form_tang": "Poesía Tang",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Haiku Edo",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Primavera",
+    "season_summer": "Verano",
+    "season_autumn": "Otoño",
+    "season_winter": "Invierno",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+  },
+  "pt": {
+    "name": "Português",
+    "appName": "Um Verso Antigo",
+    "appDesc": "138 trechos clássicos de poesia Tang, Song ci, Zhuangzi e haicai Edo em cartões de papel, totalmente offline.",
+    "nextCard": "Próximo verso",
+    "searchGoogle": "Explorar no Google",
+    "shareCard": "Compartilhar",
+    "bookmarkAdd": "Salvar favorito",
+    "bookmarkRemove": "Remover favorito",
+    "bookmarkTitle": "Versos salvos",
+    "bookmarkEmpty": "Nenhum verso salvo ainda. Toque no marcador no cartão para guardar neste dispositivo.",
+    "bookmarkRemoveLabel": "Remover",
+    "bookmarkUndo": "Desfazer",
+    "savedBookmark": "Salvo nos favoritos locais.",
+    "removedBookmark": "Removido dos favoritos.",
+    "prefsTitle": "Preferências",
+    "soundLabel": "Som de papel",
+    "soundOn": "Ligado",
+    "soundOff": "Silencioso",
+    "glossLabel": "Tradução",
+    "glossMinimal": "Único",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Sem comentários ou sermões; haicais trazem leitura, tradução literal e kigo. Interface em 18 idiomas.",
+    "guideTitle": "Como usar",
+    "guideShuffle": "Toque em Próximo verso para percorrer todas as 138 passagens embaralhadas sem repetir.",
+    "guideBookmark": "Salve suas preferidas no canto do cartão. Tudo fica somente neste aparelho.",
+    "guideShare": "Compartilhar cria um link #id que abre exatamente o mesmo cartão.",
+    "guideShortcuts": "Atalhos: Espaço / → próximo, B favorito, S compartilhar, ? ajuda, Esc fechar, Ctrl/⌘+S salvar HTML.",
+    "guidePrivacy": "Sem conta, sem envio de dados e sem CDNs externos. Funciona offline.",
+    "otherApps": "Ver outros apps de TaiOne ↗",
+    "otherAppsAria": "Ver outros apps de TaiOne (abre nova aba)",
+    "copied": "Link copiado.",
+    "shareFailed": "Não foi possível copiar. Copie o endereço manualmente.",
+    "cycleDone": "Ciclo completo — embaralhado novamente.",
+    "errorFallback": "Algo inesperado aconteceu, mas seus favoritos estão seguros.",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir ajustes",
+    "form_tang": "Poesia Tang",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Haicai Edo",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Primavera",
+    "season_summer": "Verão",
+    "season_autumn": "Outono",
+    "season_winter": "Inverno",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+  },
+  "fr": {
+    "name": "Français",
+    "appName": "Un Vers Ancien",
+    "appDesc": "138 fragments classiques de poésie Tang, Song ci, Zhuangzi et haïku Edo sur papier ivoire, hors ligne.",
+    "nextCard": "Vers suivant",
+    "searchGoogle": "Explorer sur Google",
+    "shareCard": "Partager ce vers",
+    "bookmarkAdd": "Ajouter aux favoris",
+    "bookmarkRemove": "Retirer des favoris",
+    "bookmarkTitle": "Vers enregistrés",
+    "bookmarkEmpty": "Aucun vers enregistré. Touchez l’icône de signet sur une carte pour la garder sur cet appareil.",
+    "bookmarkRemoveLabel": "Retirer",
+    "bookmarkUndo": "Annuler",
+    "savedBookmark": "Enregistré dans les favoris locaux.",
+    "removedBookmark": "Retiré des favoris.",
+    "prefsTitle": "Préférences",
+    "soundLabel": "Son de papier",
+    "soundOn": "Activé",
+    "soundOff": "Silencieux",
+    "glossLabel": "Traduction",
+    "glossMinimal": "Simple",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Sans commentaire ni morale ; les haïkus incluent lecture, glose littérale et kigo. Interface en 18 langues.",
+    "guideTitle": "Mode d’emploi",
+    "guideShuffle": "Touchez Vers suivant pour parcourir les 138 pièces mélangées sans doublon jusqu’à la fin du paquet.",
+    "guideBookmark": "Ajoutez vos favoris depuis le coin de la carte. Tout reste localement sur l’appareil.",
+    "guideShare": "Partager crée un lien #id ouvrant directement la même carte.",
+    "guideShortcuts": "Clavier : Espace / → suivant, B signet, S partager, ? aide, Échap fermer, Ctrl/⌘+S enregistrer HTML.",
+    "guidePrivacy": "Sans compte, sans envoi de données ni CDN externe. Utilisable hors ligne.",
+    "otherApps": "Voir les autres apps de TaiOne ↗",
+    "otherAppsAria": "Voir les autres apps de TaiOne (nouvel onglet)",
+    "copied": "Lien copié.",
+    "shareFailed": "Copie impossible. Copiez l’URL depuis la barre d’adresse.",
+    "cycleDone": "Paquet terminé — mélangé de nouveau.",
+    "errorFallback": "Une erreur inattendue est survenue, vos favoris restent intacts.",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser",
+    "form_tang": "Poésie Tang",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Haïku Edo",
+    "kigoPrefix": "Kigo : ",
+    "season_spring": "Printemps",
+    "season_summer": "Été",
+    "season_autumn": "Automne",
+    "season_winter": "Hiver",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+  },
+  "de": {
+    "name": "Deutsch",
+    "appName": "Ein alter Vers",
+    "appDesc": "138 klassische Auszüge aus Tang-Lyrik, Song-Ci, Zhuangzi und Edo-Haiku auf ruhigen Papierkarten, offline nutzbar.",
+    "nextCard": "Nächster Vers",
+    "searchGoogle": "Bei Google suchen",
+    "shareCard": "Vers teilen",
+    "bookmarkAdd": "Merken",
+    "bookmarkRemove": "Entfernen",
+    "bookmarkTitle": "Gemerkte Verse",
+    "bookmarkEmpty": "Noch keine Verse gemerkt. Tippe auf das Lesezeichen einer Karte, um sie lokal zu speichern.",
+    "bookmarkRemoveLabel": "Entfernen",
+    "bookmarkUndo": "Rückgängig",
+    "savedBookmark": "Lokal gemerkt.",
+    "removedBookmark": "Lesezeichen entfernt.",
+    "prefsTitle": "Einstellungen",
+    "soundLabel": "Blättergeräusch",
+    "soundOn": "Ein",
+    "soundOff": "Aus",
+    "glossLabel": "Übersetzung",
+    "glossMinimal": "Einfach",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Ohne Belehrung oder Kommentar; Haikus enthalten Lesung, wörtliche Glosse und Kigo. Oberfläche in 18 Sprachen.",
+    "guideTitle": "Bedienung",
+    "guideShuffle": "Tippe auf Nächster Vers, um alle 138 Texte gemischt und ohne Wiederholung zu lesen.",
+    "guideBookmark": "Speichere Favoriten direkt an der Karte. Alles bleibt ausschließlich auf diesem Gerät.",
+    "guideShare": "Vers teilen erzeugt einen Link mit #id, der genau diese Karte öffnet.",
+    "guideShortcuts": "Tasten: Leertaste / → weiter, B Lesezeichen, S teilen, ? Hilfe, Esc schließen, Strg/⌘+S offline speichern.",
+    "guidePrivacy": "Ohne Konto, ohne Uploads, ohne externe CDNs. Funktioniert offline.",
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "otherAppsAria": "Weitere Apps von TaiOne (neuer Tab)",
+    "copied": "Link kopiert.",
+    "shareFailed": "Kopieren fehlgeschlagen. Kopiere die URL aus der Adressleiste.",
+    "cycleDone": "Durchlauf beendet – neu gemischt.",
+    "errorFallback": "Ein unerwarteter Fehler ist aufgetreten; deine Lesezeichen bleiben erhalten.",
+    "errorReload": "Neu laden",
+    "errorReset": "Einstellungen zurücksetzen",
+    "form_tang": "Tang-Dichtung",
+    "form_song": "Song-Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Edo-Haiku",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Frühling",
+    "season_summer": "Sommer",
+    "season_autumn": "Herbst",
+    "season_winter": "Winter",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+  },
+  "it": {
+    "name": "Italiano",
+    "appName": "Un Verso Antico",
+    "appDesc": "138 frammenti classici di poesia Tang, Song ci, Zhuangzi e haiku Edo su essenziali schede di carta, offline.",
+    "nextCard": "Prossimo verso",
+    "searchGoogle": "Esplora su Google",
+    "shareCard": "Condividi",
+    "bookmarkAdd": "Salva nei preferiti",
+    "bookmarkRemove": "Rimuovi dai preferiti",
+    "bookmarkTitle": "Versi salvati",
+    "bookmarkEmpty": "Nessun verso salvato. Tocca il segnalibro sulla scheda per conservarlo in locale.",
+    "bookmarkRemoveLabel": "Rimuovi",
+    "bookmarkUndo": "Annulla",
+    "savedBookmark": "Salvato nei preferiti locali.",
+    "removedBookmark": "Rimosso dai preferiti.",
+    "prefsTitle": "Preferenze",
+    "soundLabel": "Suono di carta",
+    "soundOn": "Attivo",
+    "soundOff": "Silenzioso",
+    "glossLabel": "Traduzione",
+    "glossMinimal": "Singola",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Nessun commento né morale; gli haiku includono lettura, traduzione letterale e kigo. Interfaccia in 18 lingue.",
+    "guideTitle": "Come si usa",
+    "guideShuffle": "Tocca Prossimo verso per sfogliare tutti i 138 passi mescolati senza ripetizioni.",
+    "guideBookmark": "Salva i preferiti nell’angolo della scheda. Tutto resta solo su questo dispositivo.",
+    "guideShare": "Condividi crea un link #id che apre esattamente lo stesso verso.",
+    "guideShortcuts": "Tasti: Spazio / → avanti, B segnalibro, S condividi, ? guida, Esc chiudi, Ctrl/⌘+S salva HTML.",
+    "guidePrivacy": "Zero account, zero invii dati, zero CDN esterni. Funziona offline.",
+    "otherApps": "Scopri altre app di TaiOne ↗",
+    "otherAppsAria": "Scopri altre app di TaiOne (nuova scheda)",
+    "copied": "Link copiato.",
+    "shareFailed": "Impossibile copiare. Copia l’indirizzo dalla barra.",
+    "cycleDone": "Mazzo completato: rimescolato.",
+    "errorFallback": "Si è verificato un errore imprevisto; i segnalibri sono al sicuro.",
+    "errorReload": "Ricarica",
+    "errorReset": "Ripristina impostazioni",
+    "form_tang": "Poesia Tang",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Haiku Edo",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Primavera",
+    "season_summer": "Estate",
+    "season_autumn": "Autunno",
+    "season_winter": "Inverno",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+  },
+  "ru": {
+    "name": "Русский",
+    "appName": "Одна строка",
+    "appDesc": "138 классических строк из поэзии Тан, цы династии Сун, Чжуан-цзы и хайку периода Эдо. Работает офлайн.",
+    "nextCard": "Следующая строка",
+    "searchGoogle": "Искать в Google",
+    "shareCard": "Поделиться",
+    "bookmarkAdd": "В закладки",
+    "bookmarkRemove": "Убрать закладку",
+    "bookmarkTitle": "Сохранённые строки",
+    "bookmarkEmpty": "Закладок пока нет. Нажмите на значок закладки в углу карточки.",
+    "bookmarkRemoveLabel": "Удалить",
+    "bookmarkUndo": "Отменить",
+    "savedBookmark": "Сохранено локально.",
+    "removedBookmark": "Удалено из закладок.",
+    "prefsTitle": "Настройки",
+    "soundLabel": "Звук бумаги",
+    "soundOn": "Вкл.",
+    "soundOff": "Выкл.",
+    "glossLabel": "Перевод",
+    "glossMinimal": "Один",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Без морали и толкований; для хайку указаны чтение, буквальный перевод и киго. Интерфейс переведён на 18 языков.",
+    "guideTitle": "Как пользоваться",
+    "guideShuffle": "Нажимайте «Следующая строка», чтобы пройти все 138 отрывков без повторов.",
+    "guideBookmark": "Сохраняйте понравившиеся карточки — данные хранятся только на этом устройстве.",
+    "guideShare": "Кнопка «Поделиться» закрепляет ссылку через #id на текущей карточке.",
+    "guideShortcuts": "Клавиши: Пробел / → далее, B закладка, S поделиться, ? справка, Esc закрыть, Ctrl/⌘+S скачать HTML.",
+    "guidePrivacy": "Без аккаунтов, отправки данных и внешних CDN. Работает офлайн.",
+    "otherApps": "Другие приложения TaiOne ↗",
+    "otherAppsAria": "Другие приложения TaiOne (новая вкладка)",
+    "copied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось скопировать. Скопируйте адрес вручную.",
+    "cycleDone": "Колода пройдена и перемешана заново.",
+    "errorFallback": "Произошла ошибка, но ваши закладки сохранены.",
+    "errorReload": "Перезагрузить",
+    "errorReset": "Сбросить настройки",
+    "form_tang": "Поэзия Тан",
+    "form_song": "Цы Сун",
+    "form_zhuangzi": "Чжуан-цзы",
+    "form_haiku": "Хайку Эдо",
+    "kigoPrefix": "Киго: ",
+    "season_spring": "Весна",
+    "season_summer": "Лето",
+    "season_autumn": "Осень",
+    "season_winter": "Зима",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "appName": "Bir Eski Dize",
+    "appDesc": "Tang şiiri, Song ci, Zhuangzi ve Edo haiku geleneğinden 138 klasik kesit; sade kâğıt kartlarda, çevrimdışı.",
+    "nextCard": "Sonraki dize",
+    "searchGoogle": "Google’da araştır",
+    "shareCard": "Paylaş",
+    "bookmarkAdd": "Yer imine ekle",
+    "bookmarkRemove": "Yer iminden çıkar",
+    "bookmarkTitle": "Kaydedilenler",
+    "bookmarkEmpty": "Henüz kaydedilmiş dize yok. Saklamak için kart köşesindeki simgeye dokunun.",
+    "bookmarkRemoveLabel": "Kaldır",
+    "bookmarkUndo": "Geri al",
+    "savedBookmark": "Cihaza kaydedildi.",
+    "removedBookmark": "Yer imlerinden kaldırıldı.",
+    "prefsTitle": "Tercihler",
+    "soundLabel": "Kâğıt sesi",
+    "soundOn": "Açık",
+    "soundOff": "Kapalı",
+    "glossLabel": "Çeviri",
+    "glossMinimal": "Tek",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Yorum ve nasihat içermez; haikularda okunuş, düz çeviri ve kigo yer alır. Arayüz 18 dili destekler.",
+    "guideTitle": "Nasıl kullanılır",
+    "guideShuffle": "Sonraki dize ile 138 klasik kesitin tamamını tekrarsız karıştırılmış sırada görün.",
+    "guideBookmark": "Beğendiklerinizi cihazınızda saklayıp buradan tekrar açabilirsiniz.",
+    "guideShare": "Paylaş düğmesi bu kartı #id bağlantısıyla sabitler.",
+    "guideShortcuts": "Kısayollar: Boşluk / → sonraki, B yer imi, S paylaş, ? yardım, Esc kapat, Ctrl/⌘+S HTML indir.",
+    "guidePrivacy": "Hesap yok, veri gönderimi yok, dış CDN yok. Çevrimdışı çalışır.",
+    "otherApps": "TaiOne’un diğer uygulamaları ↗",
+    "otherAppsAria": "TaiOne’un diğer uygulamaları (yeni sekme)",
+    "copied": "Bağlantı kopyalandı.",
+    "shareFailed": "Kopyalanamadı. Adres çubuğundan kopyalayın.",
+    "cycleDone": "Deste tamamlandı, yeniden karıştırıldı.",
+    "errorFallback": "Beklenmedik bir hata oluştu; kayıtlarınız güvende.",
+    "errorReload": "Yeniden yükle",
+    "errorReset": "Ayarları sıfırla",
+    "form_tang": "Tang Şiiri",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Edo Haiku",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "İlkbahar",
+    "season_summer": "Yaz",
+    "season_autumn": "Sonbahar",
+    "season_winter": "Kış",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+  },
+  "ar": {
+    "name": "العربية",
+    "appName": "بيت شعر قديم",
+    "appDesc": "138 مقطعًا كلاسيكيًا من شعر تانغ، سونغ تسي، تشوانغتسي، وهايكو إيدو في بطاقات ورقية هادئة دون اتصال.",
+    "nextCard": "البيت التالي",
+    "searchGoogle": "استكشاف عبر Google",
+    "shareCard": "مشاركة البطاقة",
+    "bookmarkAdd": "حفظ إشارة مرجعية",
+    "bookmarkRemove": "إزالة الإشارة",
+    "bookmarkTitle": "الأبيات المحفوظة",
+    "bookmarkEmpty": "لا توجد أبيات محفوظة بعد. اضغط على أيقونة الإشارة المرجعية في البطاقة لحفظها محليًا.",
+    "bookmarkRemoveLabel": "حذف",
+    "bookmarkUndo": "تراجع",
+    "savedBookmark": "تم الحفظ محليًا.",
+    "removedBookmark": "تمت الإزالة من المحفوظات.",
+    "prefsTitle": "التفضيلات",
+    "soundLabel": "صوت تقليب الورق",
+    "soundOn": "مُفعّل",
+    "soundOff": "صامت",
+    "glossLabel": "الترجمة",
+    "glossMinimal": "مفردة",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "دون شرح أو وعظ؛ تتضمن قصائد الهايكو النطق والترجمة الحرفية وكلمة الفصل (كيغو). الواجهة تدعم 18 لغة.",
+    "guideTitle": "طريقة الاستخدام",
+    "guideShuffle": "اضغط على «البيت التالي» لاستعراض 138 مقطعًا مرتّبة عشوائيًا دون تكرار حتى تنتهي المجموعة.",
+    "guideBookmark": "احفظ المقاطع المفضلة على جهازك فقط ويمكنك العودة إليها من هنا في أي وقت.",
+    "guideShare": "ينشئ زر المشاركة رابطًا برمز #id يفتح البطاقة نفسها مباشرة.",
+    "guideShortcuts": "الاختصارات: مسافة / → التالي، B حفظ، S مشاركة، ? مساعدة، Esc إغلاق، Ctrl/⌘+S تنزيل HTML.",
+    "guidePrivacy": "بدون حسابات، دون رفع بيانات، ودون شبكات CDN خارجية. يعمل دون اتصال.",
+    "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗",
+    "otherAppsAria": "استكشف تطبيقات TaiOne الأخرى (تفتح في علامة تبويب جديدة)",
+    "copied": "تم نسخ الرابط.",
+    "shareFailed": "تعذّر النسخ. انسخ الرابط من شريط العنوان.",
+    "cycleDone": "انتهت المجموعة — أُعيد خلطها.",
+    "errorFallback": "حدث خطأ غير متوقع، لكن أبياتك المحفوظة لا تزال آمنة.",
+    "errorReload": "إعادة التحميل",
+    "errorReset": "إعادة ضبط الإعدادات",
+    "form_tang": "شعر تانغ",
+    "form_song": "سونغ تسي",
+    "form_zhuangzi": "تشوانغتسي",
+    "form_haiku": "هايكو إيدو",
+    "kigoPrefix": "كيغو: ",
+    "season_spring": "ربيع",
+    "season_summer": "صيف",
+    "season_autumn": "خريف",
+    "season_winter": "شتاء",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "appName": "एक प्राचीन पंक्ति",
+    "appDesc": "तांग कविता, सोंग सी, जुआंगज़ी और एदो हाइकु के 138 क्लासिक अंश, शांत कागज़ कार्ड पर और ऑफ़लाइन।",
+    "nextCard": "अगली पंक्ति",
+    "searchGoogle": "Google पर खोजें",
+    "shareCard": "साझा करें",
+    "bookmarkAdd": "बुकमार्क सहेजें",
+    "bookmarkRemove": "बुकमार्क हटाएँ",
+    "bookmarkTitle": "सहेजी गई पंक्तियाँ",
+    "bookmarkEmpty": "अभी कोई पंक्ति सहेजी नहीं गई। कार्ड के कोने में दिए बुकमार्क आइकन को दबाएँ।",
+    "bookmarkRemoveLabel": "हटाएँ",
+    "bookmarkUndo": "पूर्ववत",
+    "savedBookmark": "डिवाइस पर सहेजा गया।",
+    "removedBookmark": "बुकमार्क से हटाया गया।",
+    "prefsTitle": "पसंद",
+    "soundLabel": "पन्ना पलटने की ध्वनि",
+    "soundOn": "चालू",
+    "soundOff": "मौन",
+    "glossLabel": "अनुवाद",
+    "glossMinimal": "एकल",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "बिना किसी उपदेश या टीका के; हाइकु में उच्चारण, सरल अर्थ और किगो दिया गया है। इंटरफ़ेस 18 भाषाओं में है।",
+    "guideTitle": "उपयोग कैसे करें",
+    "guideShuffle": "‘अगली पंक्ति’ से सभी 138 अंश बिना दोहराए शफ़ल क्रम में पढ़ें।",
+    "guideBookmark": "पसंदीदा कार्ड यही डिवाइस पर सुरक्षित रहते हैं।",
+    "guideShare": "साझा करें बटन #id लिंक बनाता है जो सीधे यही कार्ड खोलता है।",
+    "guideShortcuts": "कीबोर्ड: Space / → अगला, B बुकमार्क, S साझा, ? मदद, Esc बंद, Ctrl/⌘+S HTML सहेजें।",
+    "guidePrivacy": "कोई खाता नहीं, कोई अपलोड नहीं, कोई बाहरी CDN नहीं। ऑफ़लाइन चलता है।",
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "otherAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)",
+    "copied": "लिंक कॉपी हुआ।",
+    "shareFailed": "कॉपी नहीं हो सका। पता बार से लिंक कॉपी करें।",
+    "cycleDone": "सभी कार्ड पूरे — फिर से शफ़ल किए गए।",
+    "errorFallback": "कोई अनपेक्षित त्रुटि हुई, आपके बुकमार्क सुरक्षित हैं।",
+    "errorReload": "फिर लोड करें",
+    "errorReset": "सेटिंग्स रीसेट करें",
+    "form_tang": "तांग कविता",
+    "form_song": "सोंग सी",
+    "form_zhuangzi": "जुआंगज़ी",
+    "form_haiku": "एदो हाइकु",
+    "kigoPrefix": "किगो: ",
+    "season_spring": "वसंत",
+    "season_summer": "ग्रीष्म",
+    "season_autumn": "शरद",
+    "season_winter": "शीत",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "appName": "একটি প্রাচীন পঙ্‌ক্তি",
+    "appDesc": "তাং কবিতা, সং সি, ঝুয়াংজি এবং এদো হাইকুর ১৩৮টি ধ্রুপদী অংশ, শান্ত কাগজের কার্ডে অফলাইনে পড়ুন।",
+    "nextCard": "পরবর্তী পঙ্‌ক্তি",
+    "searchGoogle": "Google-এ খুঁজুন",
+    "shareCard": "শেয়ার করুন",
+    "bookmarkAdd": "বুকমার্ক করুন",
+    "bookmarkRemove": "বুকমার্ক সরান",
+    "bookmarkTitle": "সংরক্ষিত পঙ্‌ক্তি",
+    "bookmarkEmpty": "এখনও কোনো পঙ্‌ক্তি সংরক্ষণ করা হয়নি। কার্ডের কোণে বুকমার্ক আইকনে ট্যাপ করুন।",
+    "bookmarkRemoveLabel": "মুছুন",
+    "bookmarkUndo": "পূর্বাবস্থায়",
+    "savedBookmark": "স্থানীয়ভাবে সংরক্ষিত হয়েছে।",
+    "removedBookmark": "বুকমার্ক থেকে সরানো হয়েছে।",
+    "prefsTitle": "পছন্দসমূহ",
+    "soundLabel": "কাগজ উল্টানোর শব্দ",
+    "soundOn": "চালু",
+    "soundOff": "নীরব",
+    "glossLabel": "অনুবাদ",
+    "glossMinimal": "একক",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "কোনো উপদেশ বা ব্যাখ্যা নেই; হাইকুতে উচ্চারণ, সরল অর্থ ও কিগো আছে। ইন্টারফেস ১৮টি ভাষায়।",
+    "guideTitle": "ব্যবহারবিধি",
+    "guideShuffle": "‘পরবর্তী পঙ্‌ক্তি’ চেপে 138টি ধ্রুপদী অংশ পুনরাবৃত্তি ছাড়াই শাফেল ক্রমে পড়ুন।",
+    "guideBookmark": "পছন্দের পঙ্‌ক্তি কেবল এই ডিভাইসেই সংরক্ষিত থাকে।",
+    "guideShare": "শেয়ার বাটন #id লিংক তৈরি করে যা সরাসরি একই কার্ড খোলে।",
+    "guideShortcuts": "কীবোর্ড: Space / → পরবর্তী, B বুকমার্ক, S শেয়ার, ? সাহায্য, Esc বন্ধ, Ctrl/⌘+S HTML সেভ।",
+    "guidePrivacy": "কোনো অ্যাকাউন্ট নেই, ডেটা আপলোড নেই, বাহ্যিক CDN নেই। অফলাইনে চলে।",
+    "otherApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
+    "otherAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
+    "copied": "লিংক কপি হয়েছে।",
+    "shareFailed": "কপি করা যায়নি। ঠিকানা বার থেকে কপি করুন।",
+    "cycleDone": "সবগুলো দেখা হয়েছে — আবার শাফেল করা হলো।",
+    "errorFallback": "অপ্রত্যাশিত ত্রুটি হয়েছে, তবে সংরক্ষিত পঙ্‌ক্তিগুলো নিরাপদ আছে।",
+    "errorReload": "পুনরায় লোড করুন",
+    "errorReset": "সেটিংস রিসেট করুন",
+    "form_tang": "তাং কবিতা",
+    "form_song": "সং সি",
+    "form_zhuangzi": "ঝুয়াংজি",
+    "form_haiku": "এদো হাইকু",
+    "kigoPrefix": "কিগো: ",
+    "season_spring": "বসন্ত",
+    "season_summer": "গ্রীষ্ম",
+    "season_autumn": "শরৎ",
+    "season_winter": "শীত",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "appName": "Satu Bait Klasik",
+    "appDesc": "138 petikan puisi Tang, Song ci, Zhuangzi, dan haiku Edo pada kartu kertas tenang, siap offline.",
+    "nextCard": "Bait berikutnya",
+    "searchGoogle": "Telusuri Google",
+    "shareCard": "Bagikan kartu",
+    "bookmarkAdd": "Simpan marka",
+    "bookmarkRemove": "Hapus marka",
+    "bookmarkTitle": "Bait tersimpan",
+    "bookmarkEmpty": "Belum ada bait tersimpan. Ketuk ikon marka di sudut kartu untuk menyimpan secara lokal.",
+    "bookmarkRemoveLabel": "Hapus",
+    "bookmarkUndo": "Urungkan",
+    "savedBookmark": "Disimpan ke marka lokal.",
+    "removedBookmark": "Dihapus dari marka.",
+    "prefsTitle": "Preferensi",
+    "soundLabel": "Suara kertas",
+    "soundOn": "Aktif",
+    "soundOff": "Senyap",
+    "glossLabel": "Terjemahan",
+    "glossMinimal": "Tunggal",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Tanpa komentar atau ceramah; haiku menyertakan pelafalan, arti literal, dan kigo. Antarmuka mendukung 18 bahasa.",
+    "guideTitle": "Cara pakai",
+    "guideShuffle": "Ketuk Bait berikutnya untuk menelusuri 138 petikan secara acak tanpa pengulangan.",
+    "guideBookmark": "Marka tersimpan hanya di perangkat ini dan dapat dibuka kapan saja dari sini.",
+    "guideShare": "Bagikan membuat tautan #id yang langsung membuka kartu yang sama.",
+    "guideShortcuts": "Pintasan: Spasi / → lanjut, B marka, S bagikan, ? bantuan, Esc tutup, Ctrl/⌘+S simpan HTML.",
+    "guidePrivacy": "Tanpa akun, tanpa unggah data, tanpa CDN eksternal. Bisa offline.",
+    "otherApps": "Lihat aplikasi lain TaiOne ↗",
+    "otherAppsAria": "Lihat aplikasi lain TaiOne (tab baru)",
+    "copied": "Tautan disalin.",
+    "shareFailed": "Gagal menyalin. Salin alamat dari bilah browser.",
+    "cycleDone": "Semua kartu selesai — diacak ulang.",
+    "errorFallback": "Terjadi kesalahan tak terduga, tetapi marka Anda tetap aman.",
+    "errorReload": "Muat ulang",
+    "errorReset": "Atur ulang",
+    "form_tang": "Puisi Tang",
+    "form_song": "Song Ci",
+    "form_zhuangzi": "Zhuangzi",
+    "form_haiku": "Haiku Edo",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Semi",
+    "season_summer": "Panas",
+    "season_autumn": "Gugur",
+    "season_winter": "Dingin",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appName": "Một Câu Cổ Thi",
+    "appDesc": "138 trích đoạn thơ Đường, từ Tống, Trang Tử và haiku thời Edo trên thẻ giấy tối giản, dùng ngoại tuyến.",
+    "nextCard": "Câu tiếp theo",
+    "searchGoogle": "Tìm trên Google",
+    "shareCard": "Chia sẻ",
+    "bookmarkAdd": "Lưu dấu trang",
+    "bookmarkRemove": "Bỏ dấu trang",
+    "bookmarkTitle": "Câu đã lưu",
+    "bookmarkEmpty": "Chưa có câu nào được lưu. Chạm biểu tượng dấu trang ở góc thẻ để lưu trên máy.",
+    "bookmarkRemoveLabel": "Xóa",
+    "bookmarkUndo": "Hoàn tác",
+    "savedBookmark": "Đã lưu vào máy.",
+    "removedBookmark": "Đã xóa khỏi mục lưu.",
+    "prefsTitle": "Tùy chọn",
+    "soundLabel": "Âm lật giấy",
+    "soundOn": "Bật",
+    "soundOff": "Tắt",
+    "glossLabel": "Bản dịch",
+    "glossMinimal": "Đơn ngữ",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "Không bình giảng hay giáo điều; haiku kèm cách đọc, nghĩa sát và quý ngữ (kigo). Giao diện hỗ trợ 18 ngôn ngữ.",
+    "guideTitle": "Cách dùng",
+    "guideShuffle": "Chạm Câu tiếp theo để duyệt hết 138 trích đoạn theo thứ tự xáo trộn không lặp.",
+    "guideBookmark": "Câu yêu thích chỉ lưu cục bộ trên thiết bị này.",
+    "guideShare": "Nút chia sẻ tạo liên kết #id mở thẳng đúng thẻ đó.",
+    "guideShortcuts": "Phím tắt: Space / → tiếp, B lưu, S chia sẻ, ? trợ giúp, Esc đóng, Ctrl/⌘+S lưu HTML.",
+    "guidePrivacy": "Không tài khoản, không tải dữ liệu lên, không CDN ngoài. Dùng ngoại tuyến.",
+    "otherApps": "Xem ứng dụng khác của TaiOne ↗",
+    "otherAppsAria": "Xem ứng dụng khác của TaiOne (mở thẻ mới)",
+    "copied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể sao chép. Hãy chép URL trên thanh địa chỉ.",
+    "cycleDone": "Đã hết bộ thẻ — đã xáo trộn lại.",
+    "errorFallback": "Đã xảy ra lỗi ngoài ý muốn nhưng dấu trang của bạn vẫn an toàn.",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại cài đặt",
+    "form_tang": "Thơ Đường",
+    "form_song": "Từ Tống",
+    "form_zhuangzi": "Trang Tử",
+    "form_haiku": "Haiku Edo",
+    "kigoPrefix": "Kigo: ",
+    "season_spring": "Xuân",
+    "season_summer": "Hạ",
+    "season_autumn": "Thu",
+    "season_winter": "Đông",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+  },
+  "th": {
+    "name": "ไทย",
+    "appName": "หนึ่งบทกวีโบราณ",
+    "appDesc": "138 วรรคคลาสสิกจากกวีถัง กลอนซ่ง จวงจื่อ และไฮกุยุคเอโดะ บนการ์ดกระดาษเรียบง่าย ออฟไลน์ได้",
+    "nextCard": "วรรคถัดไป",
+    "searchGoogle": "ค้นหาใน Google",
+    "shareCard": "แชร์วรรคนี้",
+    "bookmarkAdd": "บันทึกที่คั่น",
+    "bookmarkRemove": "เอาที่คั่นออก",
+    "bookmarkTitle": "วรรคที่บันทึกไว้",
+    "bookmarkEmpty": "ยังไม่มีวรรคที่บันทึก แตะไอคอนที่คั่นมุมการ์ดเพื่อเก็บไว้ในเครื่องนี้",
+    "bookmarkRemoveLabel": "ลบ",
+    "bookmarkUndo": "เลิกทำ",
+    "savedBookmark": "บันทึกไว้ในเครื่องแล้ว",
+    "removedBookmark": "เอาออกจากที่คั่นแล้ว",
+    "prefsTitle": "การตั้งค่า",
+    "soundLabel": "เสียงพลิกกระดาษ",
+    "soundOn": "เปิด",
+    "soundOff": "ปิดเสียง",
+    "glossLabel": "คำแปล",
+    "glossMinimal": "ภาษาเดียว",
+    "glossBoth": "EN + 繁中",
+    "glossNote": "ไม่มีคำสอนหรือบทวิเคราะห์ ส่วนไฮกุมีคำอ่าน คำแปลตรงตัว และคิโกะ หน้าจอรองรับ 18 ภาษา",
+    "guideTitle": "วิธีใช้งาน",
+    "guideShuffle": "แตะวรรคถัดไปเพื่ออ่านครบทั้ง 138 บทแบบสุ่มโดยไม่ซ้ำจนครบรอบ",
+    "guideBookmark": "วรรคที่บันทึกจะเก็บไว้เฉพาะในอุปกรณ์นี้เท่านั้น",
+    "guideShare": "ปุ่มแชร์จะสร้างลิงก์ #id ที่เปิดการ์ดใบเดียวกันได้ทันที",
+    "guideShortcuts": "คีย์ลัด: Space / → ถัดไป, B บันทึก, S แชร์, ? วิธีใช้, Esc ปิด, Ctrl/⌘+S บันทึก HTML",
+    "guidePrivacy": "ไม่ต้องมีบัญชี ไม่อัปโหลดข้อมูล ไม่มี CDN ภายนอก ใช้งานออฟไลน์ได้",
+    "otherApps": "ดูแอปอื่นของ TaiOne ↗",
+    "otherAppsAria": "ดูแอปอื่นของ TaiOne (เปิดแท็บใหม่)",
+    "copied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกไม่สำเร็จ โปรดคัดลอกจากแถบที่อยู่",
+    "cycleDone": "ครบทั้งสำรับแล้ว — สับไพ่ใหม่เรียบร้อย",
+    "errorFallback": "เกิดข้อผิดพลาดที่ไม่คาดคิด แต่ข้อมูลที่บันทึกไว้ยังปลอดภัย",
+    "errorReload": "โหลดใหม่",
+    "errorReset": "รีเซ็ตการตั้งค่า",
+    "form_tang": "กวีถัง",
+    "form_song": "กลอนซ่ง",
+    "form_zhuangzi": "จวงจื่อ",
+    "form_haiku": "ไฮกุเอโดะ",
+    "kigoPrefix": "คิโกะ: ",
+    "season_spring": "ฤดูใบไม้ผลิ",
+    "season_summer": "ฤดูร้อน",
+    "season_autumn": "ฤดูใบไม้ร่วง",
+    "season_winter": "ฤดูหนาว",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Curated public-domain anthology of 138 classical short slices:
+// - 48 Tang poetry couplets (唐詩)
+// - 32 Song ci lines (宋詞)
+// - 24 Zhuangzi short passages (莊子)
+// - 34 Edo-period classical haiku with original text, reading, literal gloss & kigo (江戶俳句)
+//
+// Strictly literal glosses only — zero preaching or commentary.
+// Every entry carries verified author, era, and work title.
+const VERSES = [
+  // =========================================================
+  // 唐詩 (48)
+  // =========================================================
+  {
+    id: 'wangwei-zhongnan',
+    form: 'tang',
+    lines: ['行到水窮處，', '坐看雲起時。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《終南別業》', en: 'Zhongnan Retreat' },
+    gloss: {
+      zh: '走到溪水盡頭處，便坐下來看雲霧升起。',
+      en: 'Walking to where the water ends, I sit and watch the clouds begin to rise.'
+    },
+    query: '"行到水窮處" "坐看雲起時" 王維 終南別業 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-shizhi',
+    form: 'tang',
+    lines: ['大漠孤煙直，', '長河落日圓。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《使至塞上》', en: 'Mission to the Frontier' },
+    gloss: {
+      zh: '遼闊大漠中一縷孤煙筆直升起，長河盡頭落日圓渾。',
+      en: 'Over the vast desert a lone plume of smoke rises straight; above the long river the setting sun hangs round.'
+    },
+    query: '"大漠孤煙直" "長河落日圓" 王維 使至塞上 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-shanju',
+    form: 'tang',
+    lines: ['明月松間照，', '清泉石上流。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《山居秋暝》', en: 'Autumn Dusk in the Mountains' },
+    gloss: {
+      zh: '明亮的月光穿過松林灑落，清澈泉水在石頭上流動。',
+      en: 'Bright moonlight shines through the pines; a clear spring flows across the stones.'
+    },
+    query: '"明月松間照" "清泉石上流" 王維 山居秋暝 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-niaoming',
+    form: 'tang',
+    lines: ['人閒桂花落，', '夜靜春山空。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《鳥鳴澗》', en: 'Bird-Song Stream' },
+    gloss: {
+      zh: '人閒靜時桂花悄然飄落，夜深山靜，春山顯得空曠。',
+      en: 'In stillness, osmanthus blossoms fall; the night is quiet, the spring hills empty.'
+    },
+    query: '"人閒桂花落" "夜靜春山空" 王維 鳥鳴澗 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-zhuliguan',
+    form: 'tang',
+    lines: ['深林人不知，', '明月來相照。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《竹里館》', en: 'Bamboo Grove Pavilion' },
+    gloss: {
+      zh: '深林裡沒有旁人知曉，唯有明月前來相照。',
+      en: 'Deep in the grove no one knows I am here; only the bright moon comes to shine on me.'
+    },
+    query: '"深林人不知" "明月來相照" 王維 竹里館 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-luchai',
+    form: 'tang',
+    lines: ['返景入深林，', '復照青苔上。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《鹿柴》', en: 'Deer Park' },
+    gloss: {
+      zh: '夕陽餘光斜射入幽深樹林，又照在青苔之上。',
+      en: 'Returning sunlight enters the deep forest, shining once more upon the green moss.'
+    },
+    query: '"返景入深林" "復照青苔上" 王維 鹿柴 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-yuaner',
+    form: 'tang',
+    lines: ['勸君更盡一杯酒，', '西出陽關無故人。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《送元二使安西》', en: 'Seeing Yuan Er Off to Anxi' },
+    gloss: {
+      zh: '請你再喝完這一杯酒，向西出了陽關便再無老朋友了。',
+      en: 'Empty one more cup of wine with me—west beyond Yangguan Pass, there are no old friends.'
+    },
+    query: '"勸君更盡一杯酒" "西出陽關無故人" 王維 送元二使安西 全詩 寫作背景'
+  },
+  {
+    id: 'wangwei-wangchuan',
+    form: 'tang',
+    lines: ['渡頭餘落日，', '墟里上孤煙。'],
+    author: { zh: '王維', en: 'Wang Wei' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《輞川閒居贈裴秀才迪》', en: 'To Pei Di at Wangchuan' },
+    gloss: {
+      zh: '渡口邊還留著夕陽餘暉，村落間升起一縷孤煙。',
+      en: 'The setting sun lingers at the ferry landing; a single thread of smoke rises over the village.'
+    },
+    query: '"渡頭餘落日" "墟里上孤煙" 王維 輞川閒居贈裴秀才迪 全詩 寫作背景'
+  },
+  {
+    id: 'libai-yuexia',
+    form: 'tang',
+    lines: ['舉杯邀明月，', '對影成三人。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《月下獨酌·其一》', en: 'Drinking Alone Beneath the Moon' },
+    gloss: {
+      zh: '舉起酒杯邀請明月，加上我的影子，湊成了三個人。',
+      en: 'I raise my cup to invite the bright moon; together with my shadow, we become three.'
+    },
+    query: '"舉杯邀明月" "對影成三人" 李白 月下獨酌 全詩 寫作背景'
+  },
+  {
+    id: 'libai-jingting',
+    form: 'tang',
+    lines: ['相看兩不厭，', '只有敬亭山。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《獨坐敬亭山》', en: 'Sitting Alone on Jingting Mountain' },
+    gloss: {
+      zh: '彼此相望怎麼也看不膩的，只有眼前的敬亭山。',
+      en: 'Looking at each other without ever growing tired—only Mount Jingting and I.'
+    },
+    query: '"相看兩不厭" "只有敬亭山" 李白 獨坐敬亭山 全詩 寫作背景'
+  },
+  {
+    id: 'libai-guangling',
+    form: 'tang',
+    lines: ['孤帆遠影碧空盡，', '唯見長江天際流。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《黃鶴樓送孟浩然之廣陵》', en: 'Seeing Meng Haoran Off at Yellow Crane Tower' },
+    gloss: {
+      zh: '孤帆遠去的影子消失在碧空盡頭，只看見長江水向天邊奔流。',
+      en: 'The lone sail’s distant shadow vanishes in the blue sky; only the Yangtze flows on to the horizon.'
+    },
+    query: '"孤帆遠影碧空盡" "唯見長江天際流" 李白 黃鶴樓送孟浩然之廣陵 全詩 寫作背景'
+  },
+  {
+    id: 'libai-baidi',
+    form: 'tang',
+    lines: ['兩岸猿聲啼不住，', '輕舟已過萬重山。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《早發白帝城》', en: 'Leaving Baidi City at Dawn' },
+    gloss: {
+      zh: '兩岸猿猴啼聲尚未停歇，輕快的小舟已經掠過萬重山嶺。',
+      en: 'Before the gibbons’ cries on both banks cease, the light boat has already slipped past ten thousand hills.'
+    },
+    query: '"兩岸猿聲啼不住" "輕舟已過萬重山" 李白 早發白帝城 全詩 寫作背景'
+  },
+  {
+    id: 'libai-xuanzhou',
+    form: 'tang',
+    lines: ['抽刀斷水水更流，', '舉杯消愁愁更愁。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《宣州謝朓樓餞別校書叔雲》', en: 'Farewell at Xie Tiao Pavilion' },
+    gloss: {
+      zh: '拔刀斬水，水反而流得更急；舉杯消愁，愁反而更深。',
+      en: 'Draw a sword to cut the water and it flows faster still; raise a cup to drown sorrow and sorrow deepens.'
+    },
+    query: '"抽刀斷水水更流" "舉杯消愁愁更愁" 李白 宣州謝朓樓餞別校書叔雲 全詩 寫作背景'
+  },
+  {
+    id: 'libai-yelang',
+    form: 'tang',
+    lines: ['我寄愁心與明月，', '隨風直到夜郎西。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《聞王昌齡左遷龍標遙有此寄》', en: 'Sent from Afar to Wang Changling' },
+    gloss: {
+      zh: '我把憂愁的心意託付給明月，隨著清風一路送到夜郎以西。',
+      en: 'I entrust my worried heart to the bright moon, to drift with the wind straight west of Yelang.'
+    },
+    query: '"我寄愁心與明月" "隨風直到夜郎西" 李白 聞王昌齡左遷龍標 全詩 寫作背景'
+  },
+  {
+    id: 'libai-emei',
+    form: 'tang',
+    lines: ['夜發清溪向三峽，', '思君不見下渝州。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《峨眉山月歌》', en: 'Song of the Emei Mountain Moon' },
+    gloss: {
+      zh: '連夜從清溪出發駛向三峽，思念著卻看不見月影，順流下到渝州。',
+      en: 'Setting out from Qingxi at night toward the Three Gorges, longing for you unseen as the boat descends to Yuzhou.'
+    },
+    query: '"夜發清溪向三峽" "思君不見下渝州" 李白 峨眉山月歌 全詩 寫作背景'
+  },
+  {
+    id: 'libai-luocheng',
+    form: 'tang',
+    lines: ['此夜曲中聞折柳，', '何人不起故園情。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《春夜洛城聞笛》', en: 'Hearing a Flute on a Spring Night in Luoyang' },
+    gloss: {
+      zh: '今夜笛曲中聽見《折楊柳》，有誰能不泛起思鄉之情。',
+      en: 'Hearing the Willow-Breaking tune in the night air, whose heart would not stir for home?'
+    },
+    query: '"此夜曲中聞折柳" "何人不起故園情" 李白 春夜洛城聞笛 全詩 寫作背景'
+  },
+  {
+    id: 'libai-shanzhong',
+    form: 'tang',
+    lines: ['桃花流水窅然去，', '別有天地非人間。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《山中問答》', en: 'Question and Answer in the Mountains' },
+    gloss: {
+      zh: '桃花隨著流水幽遠地漂去，這裡另有一番天地，不屬人間。',
+      en: 'Peach blossoms drift far away upon flowing water; here lies another heaven and earth beyond the mortal world.'
+    },
+    query: '"桃花流水窅然去" "別有天地非人間" 李白 山中問答 全詩 寫作背景'
+  },
+  {
+    id: 'libai-yujie',
+    form: 'tang',
+    lines: ['卻下水晶簾，', '玲瓏望秋月。'],
+    author: { zh: '李白', en: 'Li Bai' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《玉階怨》', en: 'Jade-Steps Lament' },
+    gloss: {
+      zh: '退回房中放下水晶簾，隔著通透的簾幕望著秋月。',
+      en: 'She lets down the crystal blind, gazing softly through its shimmer at the autumn moon.'
+    },
+    query: '"卻下水晶簾" "玲瓏望秋月" 李白 玉階怨 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-luye',
+    form: 'tang',
+    lines: ['星垂平野闊，', '月湧大江流。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《旅夜書懷》', en: 'Thoughts on a Night Journey' },
+    gloss: {
+      zh: '星斗低垂顯得原野愈加遼闊，月光隨滾滾江水湧動奔流。',
+      en: 'Stars hang low over the vast open plain; the moon surges upon the rolling Yangtze.'
+    },
+    query: '"星垂平野闊" "月湧大江流" 杜甫 旅夜書懷 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-denggao',
+    form: 'tang',
+    lines: ['無邊落木蕭蕭下，', '不盡長江滾滾來。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《登高》', en: 'Climbing the Heights' },
+    gloss: {
+      zh: '無邊的落葉蕭蕭飄落，奔流不盡的長江滾滾而來。',
+      en: 'Boundless falling leaves rustle downward; the endless Yangtze comes rolling on.'
+    },
+    query: '"無邊落木蕭蕭下" "不盡長江滾滾來" 杜甫 登高 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-jueju',
+    form: 'tang',
+    lines: ['窗含西嶺千秋雪，', '門泊東吳萬里船。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《絕句》', en: 'Quatrain' },
+    gloss: {
+      zh: '窗框裡框住了西嶺千年積雪，門前停泊著來自東吳萬里遠航的船隻。',
+      en: 'The window frames the eternal snows of the western ridge; by the gate waits a boat bound ten thousand miles east.'
+    },
+    query: '"窗含西嶺千秋雪" "門泊東吳萬里船" 杜甫 絕句 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-chunwang',
+    form: 'tang',
+    lines: ['感時花濺淚，', '恨別鳥驚心。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《春望》', en: 'Spring View' },
+    gloss: {
+      zh: '感傷時局見花也落淚，痛恨別離聽鳥鳴也驚心。',
+      en: 'Grieving the times, flowers draw tears; aching from parting, birds startle the heart.'
+    },
+    query: '"感時花濺淚" "恨別鳥驚心" 杜甫 春望 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-yueye',
+    form: 'tang',
+    lines: ['露從今夜白，', '月是故鄉明。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《月夜憶舍弟》', en: 'Thinking of My Brothers on a Moonlit Night' },
+    gloss: {
+      zh: '從今夜白露節氣開始轉涼，月亮總是故鄉的最明亮。',
+      en: 'Dew turns white from this very night; the moon still shines brightest over home.'
+    },
+    query: '"露從今夜白" "月是故鄉明" 杜甫 月夜憶舍弟 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-chunyexiyu',
+    form: 'tang',
+    lines: ['隨風潛入夜，', '潤物細無聲。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《春夜喜雨》', en: 'Welcome Rain on a Spring Night' },
+    gloss: {
+      zh: '隨著春風在夜裡悄悄降臨，細密無聲地滋潤萬物。',
+      en: 'Slipping into night upon the breeze, it nourishes all things finely, without a sound.'
+    },
+    query: '"隨風潛入夜" "潤物細無聲" 杜甫 春夜喜雨 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-jiangnan',
+    form: 'tang',
+    lines: ['正是江南好風景，', '落花時節又逢君。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《江南逢李龜年》', en: 'Meeting Li Guinian in the South' },
+    gloss: {
+      zh: '正值江南暮春好風景，在落花時節與你再次重逢。',
+      en: 'Just when Jiangnan’s scenery is finest, in the season of falling blossoms, I meet you once again.'
+    },
+    query: '"正是江南好風景" "落花時節又逢君" 杜甫 江南逢李龜年 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-weiba',
+    form: 'tang',
+    lines: ['人生不相見，', '動如參與商。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《贈衛八處士》', en: 'To Retired Scholar Wei Ba' },
+    gloss: {
+      zh: '人在世上難得相見，往往像參星與商星此起彼落。',
+      en: 'In life we seldom meet, drifting apart like Orion and Antares in the sky.'
+    },
+    query: '"人生不相見" "動如參與商" 杜甫 贈衛八處士 全詩 寫作背景'
+  },
+  {
+    id: 'dufu-kezhi',
+    form: 'tang',
+    lines: ['花徑不曾緣客掃，', '蓬門今始為君開。'],
+    author: { zh: '杜甫', en: 'Du Fu' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《客至》', en: 'A Guest Arrives' },
+    gloss: {
+      zh: '長滿落花的小徑未曾因客人清掃，這扇蓬草門今天才為你打開。',
+      en: 'The flower-strewn path was never swept for guests; this humble gate opens today for you.'
+    },
+    query: '"花徑不曾緣客掃" "蓬門今始為君開" 杜甫 客至 全詩 寫作背景'
+  },
+  {
+    id: 'baijuyi-wenliu',
+    form: 'tang',
+    lines: ['晚來天欲雪，', '能飲一杯無？'],
+    author: { zh: '白居易', en: 'Bai Juyi' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《問劉十九》', en: 'Inviting Liu Shijiu' },
+    gloss: {
+      zh: '傍晚天色看來將要下雪，能不能過來喝一杯酒呢？',
+      en: 'Evening comes and the sky looks like snow—would you come drink a cup with me?'
+    },
+    query: '"晚來天欲雪" "能飲一杯無" 白居易 問劉十九 全詩 寫作背景'
+  },
+  {
+    id: 'baijuyi-mujiang',
+    form: 'tang',
+    lines: ['一道殘陽鋪水中，', '半江瑟瑟半江紅。'],
+    author: { zh: '白居易', en: 'Bai Juyi' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《暮江吟》', en: 'Evening River Song' },
+    gloss: {
+      zh: '一道夕陽斜鋪在江面上，一半江水呈碧玉青，一半染成緋紅。',
+      en: 'A beam of late sun spreads across the water, turning half the river jade-green and half crimson.'
+    },
+    query: '"一道殘陽鋪水中" "半江瑟瑟半江紅" 白居易 暮江吟 全詩 寫作背景'
+  },
+  {
+    id: 'baijuyi-pipaxing',
+    form: 'tang',
+    lines: ['同是天涯淪落人，', '相逢何必曾相識。'],
+    author: { zh: '白居易', en: 'Bai Juyi' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《琵琶行》', en: 'Song of the Pipa' },
+    gloss: {
+      zh: '同樣是流落天涯的人，相逢了又何必從前曾經相識。',
+      en: 'Both of us adrift at the ends of the earth—meeting here, need we ever have known each other before?'
+    },
+    query: '"同是天涯淪落人" "相逢何必曾相識" 白居易 琵琶行 全詩 寫作背景'
+  },
+  {
+    id: 'menghaoran-jiande',
+    form: 'tang',
+    lines: ['野曠天低樹，', '江清月近人。'],
+    author: { zh: '孟浩然', en: 'Meng Haoran' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《宿建德江》', en: 'Anchoring on the Jiande River' },
+    gloss: {
+      zh: '原野空曠，遠天似乎比近處樹木還低；江水澄澈，倒映的明月離人很近。',
+      en: 'The plain is wide and the sky dips lower than the trees; the river is clear and the moon draws near.'
+    },
+    query: '"野曠天低樹" "江清月近人" 孟浩然 宿建德江 全詩 寫作背景'
+  },
+  {
+    id: 'lishangyin-jinse',
+    form: 'tang',
+    lines: ['此情可待成追憶，', '只是當時已惘然。'],
+    author: { zh: '李商隱', en: 'Li Shangyin' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《錦瑟》', en: 'The Patterned Zither' },
+    gloss: {
+      zh: '這段情意哪需等到成為回憶才惆悵，早在當時就已經恍惚茫然。',
+      en: 'Need such feeling wait to become a memory? Even as it happened, it already felt faint and lost.'
+    },
+    query: '"此情可待成追憶" "只是當時已惘然" 李商隱 錦瑟 全詩 寫作背景'
+  },
+  {
+    id: 'lishangyin-yeyu',
+    form: 'tang',
+    lines: ['何當共剪西窗燭，', '卻話巴山夜雨時。'],
+    author: { zh: '李商隱', en: 'Li Shangyin' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《夜雨寄北》', en: 'Written on a Rainy Night to the North' },
+    gloss: {
+      zh: '何時才能一起在西窗下剪燭花，回頭談起今晚巴山的夜雨呢？',
+      en: 'When shall we trim the candle together by the western window, speaking back to this rainy night in the Ba mountains?'
+    },
+    query: '"何當共剪西窗燭" "卻話巴山夜雨時" 李商隱 夜雨寄北 全詩 寫作背景'
+  },
+  {
+    id: 'lishangyin-leyou',
+    form: 'tang',
+    lines: ['夕陽無限好，', '只是近黃昏。'],
+    author: { zh: '李商隱', en: 'Li Shangyin' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《登樂遊原》', en: 'Ascending Leyou Plain' },
+    gloss: {
+      zh: '夕陽餘暉極美，只是已經接近黃昏了。',
+      en: 'The evening sun is endlessly fine, only it stands close to dusk.'
+    },
+    query: '"夕陽無限好" "只是近黃昏" 李商隱 登樂遊原 全詩 寫作背景'
+  },
+  {
+    id: 'lishangyin-wuti',
+    form: 'tang',
+    lines: ['身無彩鳳雙飛翼，', '心有靈犀一點通。'],
+    author: { zh: '李商隱', en: 'Li Shangyin' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《無題·昨夜星辰》', en: 'Untitled (Last Night’s Stars)' },
+    gloss: {
+      zh: '身上沒有彩鳳的雙翼可以並飛，心裡卻像靈犀角般一點即通。',
+      en: 'Our bodies lack a phoenix’s paired wings, yet our hearts share a single thread of silent understanding.'
+    },
+    query: '"身無彩鳳雙飛翼" "心有靈犀一點通" 李商隱 無題 全詩 寫作背景'
+  },
+  {
+    id: 'dumu-qiuxi',
+    form: 'tang',
+    lines: ['銀燭秋光冷畫屏，', '輕羅小扇撲流螢。'],
+    author: { zh: '杜牧', en: 'Du Mu' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《秋夕》', en: 'Autumn Evening' },
+    gloss: {
+      zh: '銀燭映出冷清的秋光與畫屏，手執輕薄絲扇撲向飛過的流螢。',
+      en: 'Silver candle and autumn chill touch the painted screen; a light silk fan reaches for drifting fireflies.'
+    },
+    query: '"銀燭秋光冷畫屏" "輕羅小扇撲流螢" 杜牧 秋夕 全詩 寫作背景'
+  },
+  {
+    id: 'dumu-yangzhou',
+    form: 'tang',
+    lines: ['二十四橋明月夜，', '玉人何處教吹簫？'],
+    author: { zh: '杜牧', en: 'Du Mu' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《寄揚州韓綽判官》', en: 'Sent to Magistrate Han Chuo in Yangzhou' },
+    gloss: {
+      zh: '二十四橋月色明亮的夜晚，那如玉般的人兒在何處教吹簫聲？',
+      en: 'Beneath the bright moon over Twenty-Four Bridges, where now does the fair one teach the flute?'
+    },
+    query: '"二十四橋明月夜" "玉人何處教吹簫" 杜牧 寄揚州韓綽判官 全詩 寫作背景'
+  },
+  {
+    id: 'dumu-shanxing',
+    form: 'tang',
+    lines: ['停車坐愛楓林晚，', '霜葉紅於二月花。'],
+    author: { zh: '杜牧', en: 'Du Mu' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《山行》', en: 'Mountain Walk' },
+    gloss: {
+      zh: '停下車來是因為喜愛傍晚楓林，霜打的紅楓比二月春花更紅。',
+      en: 'I halt the carriage for love of the maple woods at dusk; frosted leaves gleam redder than second-month blossoms.'
+    },
+    query: '"停車坐愛楓林晚" "霜葉紅於二月花" 杜牧 山行 全詩 寫作背景'
+  },
+  {
+    id: 'zhangji-fengqiao',
+    form: 'tang',
+    lines: ['姑蘇城外寒山寺，', '夜半鐘聲到客船。'],
+    author: { zh: '張繼', en: 'Zhang Ji' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《楓橋夜泊》', en: 'Mooring at Night by Maple Bridge' },
+    gloss: {
+      zh: '蘇州城外的寒山寺，半夜敲響的鐘聲傳到了旅人的船上。',
+      en: 'From Hanshan Temple outside Suzhou’s walls, the midnight bell reaches the traveler’s boat.'
+    },
+    query: '"姑蘇城外寒山寺" "夜半鐘聲到客船" 張繼 楓橋夜泊 全詩 寫作背景'
+  },
+  {
+    id: 'liuzongyuan-jiangxue',
+    form: 'tang',
+    lines: ['孤舟蓑笠翁，', '獨釣寒江雪。'],
+    author: { zh: '柳宗元', en: 'Liu Zongyuan' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《江雪》', en: 'River Snow' },
+    gloss: {
+      zh: '一葉孤舟裡披著蓑衣戴著斗笠的老翁，獨自在寒江飄雪中垂釣。',
+      en: 'In a lone boat, an old man in straw cloak and bamboo hat fishes alone in the cold river snow.'
+    },
+    query: '"孤舟蓑笠翁" "獨釣寒江雪" 柳宗元 江雪 全詩 寫作背景'
+  },
+  {
+    id: 'liuyuxi-wuyi',
+    form: 'tang',
+    lines: ['舊時王謝堂前燕，', '飛入尋常百姓家。'],
+    author: { zh: '劉禹錫', en: 'Liu Yuxi' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《烏衣巷》', en: 'Black-Robe Lane' },
+    gloss: {
+      zh: '昔日棲息在王氏、謝氏大宅屋簷下的燕子，如今飛進了平常百姓家。',
+      en: 'Swallows that once nested by the halls of the Wang and Xie clans now fly into ordinary homes.'
+    },
+    query: '"舊時王謝堂前燕" "飛入尋常百姓家" 劉禹錫 烏衣巷 全詩 寫作背景'
+  },
+  {
+    id: 'weiyingwu-chuzhou',
+    form: 'tang',
+    lines: ['春潮帶雨晚來急，', '野渡無人舟自橫。'],
+    author: { zh: '韋應物', en: 'Wei Yingwu' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《滁州西澗》', en: 'West Stream at Chuzhou' },
+    gloss: {
+      zh: '春潮挾著晚雨變得湍急，荒野渡口無人，一艘空船自行橫漂。',
+      en: 'Evening rain quickens the spring tide; at the deserted ferry, a boat drifts sideways on its own.'
+    },
+    query: '"春潮帶雨晚來急" "野渡無人舟自橫" 韋應物 滁州西澗 全詩 寫作背景'
+  },
+  {
+    id: 'zhangruoxu-chunjiang-1',
+    form: 'tang',
+    lines: ['春江潮水連海平，', '海上明月共潮生。'],
+    author: { zh: '張若虛', en: 'Zhang Ruoxu' },
+    era: { zh: '初唐', en: 'Early Tang' },
+    title: { zh: '《春江花月夜》', en: 'Spring River in the Flower Moon Night' },
+    gloss: {
+      zh: '春日江潮與大海齊平，海上的明月隨著漲潮一同升起。',
+      en: 'The spring river’s tide rises level with the sea; over the sea the bright moon is born with the tide.'
+    },
+    query: '"春江潮水連海平" "海上明月共潮生" 張若虛 春江花月夜 全詩 寫作背景'
+  },
+  {
+    id: 'zhangruoxu-chunjiang-2',
+    form: 'tang',
+    lines: ['江畔何人初見月？', '江月何年初照人？'],
+    author: { zh: '張若虛', en: 'Zhang Ruoxu' },
+    era: { zh: '初唐', en: 'Early Tang' },
+    title: { zh: '《春江花月夜》', en: 'Spring River in the Flower Moon Night' },
+    gloss: {
+      zh: '江邊究竟是誰最初看見月亮？江上的明月又是哪一年開始照耀世人？',
+      en: 'Who on the riverbank first saw the moon? In what year did the river moon first shine upon a person?'
+    },
+    query: '"江畔何人初見月" "江月何年初照人" 張若虛 春江花月夜 全詩 寫作背景'
+  },
+  {
+    id: 'cuihao-huanghe',
+    form: 'tang',
+    lines: ['晴川歷歷漢陽樹，', '芳草萋萋鸚鵡洲。'],
+    author: { zh: '崔顥', en: 'Cui Hao' },
+    era: { zh: '盛唐', en: 'High Tang' },
+    title: { zh: '《黃鶴樓》', en: 'Yellow Crane Tower' },
+    gloss: {
+      zh: '晴空江水對岸，漢陽的樹木歷歷在目；鸚鵡洲上芳草長得茂盛。',
+      en: 'Clear across the sunlit river stand the trees of Hanyang; lush fragrant grass covers Parrot Isle.'
+    },
+    query: '"晴川歷歷漢陽樹" "芳草萋萋鸚鵡洲" 崔顥 黃鶴樓 全詩 寫作背景'
+  },
+  {
+    id: 'liuchangqing-fengxue',
+    form: 'tang',
+    lines: ['柴門聞犬吠，', '風雪夜歸人。'],
+    author: { zh: '劉長卿', en: 'Liu Changqing' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《逢雪宿芙蓉山主人》', en: 'Sheltering from Snow at Furong Mountain' },
+    gloss: {
+      zh: '柴門外傳來犬吠聲，原來是風雪夜裡歸家的人。',
+      en: 'By the brushwood gate a dog begins to bark—someone comes home through the windy snow.'
+    },
+    query: '"柴門聞犬吠" "風雪夜歸人" 劉長卿 逢雪宿芙蓉山主人 全詩 寫作背景'
+  },
+  {
+    id: 'qianqi-xiangling',
+    form: 'tang',
+    lines: ['曲終人不見，', '江上數峰青。'],
+    author: { zh: '錢起', en: 'Qian Qi' },
+    era: { zh: '中唐', en: 'Mid Tang' },
+    title: { zh: '《省試湘靈鼓瑟》', en: 'The Xiang River Goddess Playing the Zither' },
+    gloss: {
+      zh: '樂曲結束，彈奏的人已不見蹤影，只剩下江面上幾座青綠的山峰。',
+      en: 'The melody ends and the player is gone; over the river stand a few green peaks.'
+    },
+    query: '"曲終人不見" "江上數峰青" 錢起 省試湘靈鼓瑟 全詩 寫作背景'
+  },
+  {
+    id: 'wentingyun-shangshan',
+    form: 'tang',
+    lines: ['雞聲茅店月，', '人跡板橋霜。'],
+    author: { zh: '溫庭筠', en: 'Wen Tingyun' },
+    era: { zh: '晚唐', en: 'Late Tang' },
+    title: { zh: '《商山早行》', en: 'Early Departure from Shangshan' },
+    gloss: {
+      zh: '茅店上空殘月照著雞啼聲，覆滿寒霜的木板橋上印著早行的腳印。',
+      en: 'Rooster crow, thatched inn, moon; footprints, plank bridge, frost.'
+    },
+    query: '"雞聲茅店月" "人跡板橋霜" 溫庭筠 商山早行 全詩 寫作背景'
+  },
+
+  // =========================================================
+  // 宋詞 (32)
+  // =========================================================
+  {
+    id: 'sushi-shuidiao-1',
+    form: 'song',
+    lines: ['但願人長久，', '千里共嬋娟。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1076', en: 'Northern Song · 1076' },
+    title: { zh: '《水調歌頭·明月幾時有》', en: 'Prelude to Water Melody' },
+    gloss: {
+      zh: '只願彼此都能平安長久，即便相隔千里也共賞這輪明月。',
+      en: 'May we both endure long, sharing this same luminous moon across a thousand miles.'
+    },
+    query: '"但願人長久" "千里共嬋娟" 蘇軾 水調歌頭 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-shuidiao-2',
+    form: 'song',
+    lines: ['人有悲歡離合，', '月有陰晴圓缺，', '此事古難全。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1076', en: 'Northern Song · 1076' },
+    title: { zh: '《水調歌頭·明月幾時有》', en: 'Prelude to Water Melody' },
+    gloss: {
+      zh: '人有悲歡與離合，月有陰晴與圓缺，這些事從古至今難以十全十美。',
+      en: 'People know sorrow and joy, parting and meeting; the moon dims and brightens, waxes and wanes—since ancient times never whole.'
+    },
+    query: '"人有悲歡離合" "月有陰晴圓缺" 蘇軾 水調歌頭 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-dingfengbo-1',
+    form: 'song',
+    lines: ['竹杖芒鞋輕勝馬，誰怕？', '一蓑煙雨任平生。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1082', en: 'Northern Song · 1082' },
+    title: { zh: '《定風波·莫聽穿林打葉聲》', en: 'Calming the Waves' },
+    gloss: {
+      zh: '拄著竹杖、穿著草鞋比騎馬還要輕快，怕什麼？一件蓑衣足以走過一生的煙雨。',
+      en: 'A bamboo staff and straw sandals feel lighter than a horse—who is afraid? One straw cloak for a lifetime of mist and rain.'
+    },
+    query: '"竹杖芒鞋輕勝馬" "一蓑煙雨任平生" 蘇軾 定風波 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-dingfengbo-2',
+    form: 'song',
+    lines: ['回首向來蕭瑟處，歸去，', '也無風雨也無晴。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1082', en: 'Northern Song · 1082' },
+    title: { zh: '《定風波·莫聽穿林打葉聲》', en: 'Calming the Waves' },
+    gloss: {
+      zh: '回頭望向剛才風雨蕭瑟的地方，踏上歸途，既沒有風雨，也沒有放晴。',
+      en: 'Looking back to where the wind blew bleakly, I turn homeward—neither rain nor wind, nor clearing sky.'
+    },
+    query: '"回首向來蕭瑟處" "也無風雨也無晴" 蘇軾 定風波 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-jiangchengzi',
+    form: 'song',
+    lines: ['十年生死兩茫茫，', '不思量，自難忘。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1075', en: 'Northern Song · 1075' },
+    title: { zh: '《江城子·乙卯正月二十日夜記夢》', en: 'Riverside Town (Dreaming of My Late Wife)' },
+    gloss: {
+      zh: '十年來生死相隔兩兩茫茫，不去刻意想念，卻也自然難以忘懷。',
+      en: 'Ten years between the living and the dead, both lost in mist; I do not try to remember, yet cannot forget.'
+    },
+    query: '"十年生死兩茫茫" "不思量，自難忘" 蘇軾 江城子 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-niannujiao',
+    form: 'song',
+    lines: ['大江東去，浪淘盡，', '千古風流人物。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1082', en: 'Northern Song · 1082' },
+    title: { zh: '《念奴嬌·赤壁懷古》', en: 'Meditation on Red Cliff' },
+    gloss: {
+      zh: '大江滾滾向東奔流，江浪沖盡了千古以來無數傑出的人物。',
+      en: 'The great river runs eastward, its waves washing away the gifted figures of a thousand ages.'
+    },
+    query: '"大江東去，浪淘盡" 蘇軾 念奴嬌 赤壁懷古 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-linjiangxian',
+    form: 'song',
+    lines: ['小舟從此逝，', '江海寄餘生。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋 · 1082', en: 'Northern Song · 1082' },
+    title: { zh: '《臨江仙·夜飲東坡醒復醉》', en: 'Immortal by the River' },
+    gloss: {
+      zh: '願乘一葉小舟從此離去，將餘生寄託於江湖大海之間。',
+      en: 'Let a small boat slip away from here, entrusting the rest of life to river and sea.'
+    },
+    query: '"小舟從此逝" "江海寄餘生" 蘇軾 臨江仙 全詞 寫作背景'
+  },
+  {
+    id: 'sushi-busuanzi',
+    form: 'song',
+    lines: ['揀盡寒枝不肯棲，', '寂寞沙洲冷。'],
+    author: { zh: '蘇軾', en: 'Su Shi' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《卜算子·黃州定慧院寓居作》', en: 'Song of Divination (Huangzhou)' },
+    gloss: {
+      zh: '挑遍寒冷的樹枝也不肯棲息，孤零零落在清冷的沙洲上。',
+      en: 'Choosing among winter branches yet refusing to roost, alone on the chill sandbar.'
+    },
+    query: '"揀盡寒枝不肯棲" "寂寞沙洲冷" 蘇軾 卜算子 全詞 寫作背景'
+  },
+  {
+    id: 'xinqiji-qingyuan',
+    form: 'song',
+    lines: ['眾裡尋他千百度，驀然回首，', '那人卻在，燈火闌珊處。'],
+    author: { zh: '辛棄疾', en: 'Xin Qiji' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《青玉案·元夕》', en: 'Green Jade Table (Lantern Night)' },
+    gloss: {
+      zh: '在人群中尋覓了千百回，忽然回頭，那人正站在燈火稀疏零落的地方。',
+      en: 'Searching the crowd a thousand times, suddenly turning around—there stands that figure where the lanterns thin and fade.'
+    },
+    query: '"眾裡尋他千百度" "燈火闌珊處" 辛棄疾 青玉案 元夕 全詞 寫作背景'
+  },
+  {
+    id: 'xinqiji-chounuer',
+    form: 'song',
+    lines: ['而今識盡愁滋味，欲說還休。', '欲說還休，卻道天涼好個秋。'],
+    author: { zh: '辛棄疾', en: 'Xin Qiji' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《醜奴兒·書博山道中壁》', en: 'Written on a Wall Along Boshan Road' },
+    gloss: {
+      zh: '如今嚐遍了憂愁的滋味，想說卻又停住；只說一句：天氣轉涼，真是個好秋天。',
+      en: 'Now having tasted all of sorrow, I start to speak and stop—saying only: cool weather, what a fine autumn.'
+    },
+    query: '"而今識盡愁滋味" "卻道天涼好個秋" 辛棄疾 醜奴兒 全詞 寫作背景'
+  },
+  {
+    id: 'xinqiji-xijiangyue',
+    form: 'song',
+    lines: ['明月別枝驚鵲，', '清風半夜鳴蟬。'],
+    author: { zh: '辛棄疾', en: 'Xin Qiji' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《西江月·夜行黃沙道中》', en: 'Moon over the West River' },
+    gloss: {
+      zh: '明月越上樹枝驚起喜鵲，半夜的清風送來蟬鳴聲。',
+      en: 'The bright moon clears a branch, startling a magpie; the midnight breeze carries the hum of cicadas.'
+    },
+    query: '"明月別枝驚鵲" "清風半夜鳴蟬" 辛棄疾 西江月 全詞 寫作背景'
+  },
+  {
+    id: 'xinqiji-hexinlang',
+    form: 'song',
+    lines: ['我見青山多嫵媚，', '料青山見我應如是。'],
+    author: { zh: '辛棄疾', en: 'Xin Qiji' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《賀新郎·甚矣吾衰矣》', en: 'Congratulating the Bridegroom' },
+    gloss: {
+      zh: '我看著青山覺得分外秀美，想來青山看我大概也是如此。',
+      en: 'To my eyes the green hills look enchanting; I imagine to the green hills I must look much the same.'
+    },
+    query: '"我見青山多嫵媚" "料青山見我應如是" 辛棄疾 賀新郎 全詞 寫作背景'
+  },
+  {
+    id: 'xinqiji-pozhenzi',
+    form: 'song',
+    lines: ['醉裡挑燈看劍，', '夢回吹角連營。'],
+    author: { zh: '辛棄疾', en: 'Xin Qiji' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《破陣子·為陳同甫賦壯詞以寄之》', en: 'Dance of the Cavalry' },
+    gloss: {
+      zh: '醉意中撥亮燈芯端詳寶劍，夢裡回到號角響徹的連綿軍營。',
+      en: 'In wine I trim the lamp to gaze upon my sword; in dreams I return to bugles sounding across linked camps.'
+    },
+    query: '"醉裡挑燈看劍" "夢回吹角連營" 辛棄疾 破陣子 全詞 寫作背景'
+  },
+  {
+    id: 'liqingzhao-yijianmei',
+    form: 'song',
+    lines: ['此情無計可消除，', '才下眉頭，卻上心頭。'],
+    author: { zh: '李清照', en: 'Li Qingzhao' },
+    era: { zh: '宋代', en: 'Song Dynasty' },
+    title: { zh: '《一剪梅·紅藕香殘玉簟秋》', en: 'A Twig of Plum' },
+    gloss: {
+      zh: '這份情緒沒有辦法消除，才剛從眉頭鬆開，又湧上了心頭。',
+      en: 'No way exists to clear away this feeling; no sooner does it leave my brows than it rises in my heart.'
+    },
+    query: '"此情無計可消除" "才下眉頭，卻上心頭" 李清照 一剪梅 全詞 寫作背景'
+  },
+  {
+    id: 'liqingzhao-shengshengman',
+    form: 'song',
+    lines: ['梧桐更兼細雨，', '到黃昏、點點滴滴。'],
+    author: { zh: '李清照', en: 'Li Qingzhao' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《聲聲慢·尋尋覓覓》', en: 'Slow, Slow Tune' },
+    gloss: {
+      zh: '梧桐葉上再加上細雨，到了黃昏仍點點滴滴響著。',
+      en: 'Paulownia leaves coupled with fine rain, dripping drop by drop into dusk.'
+    },
+    query: '"梧桐更兼細雨" "到黃昏、點點滴滴" 李清照 聲聲慢 全詞 寫作背景'
+  },
+  {
+    id: 'liqingzhao-rumengling',
+    form: 'song',
+    lines: ['知否，知否？', '應是綠肥紅瘦。'],
+    author: { zh: '李清照', en: 'Li Qingzhao' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《如夢令·昨夜雨疏風驟》', en: 'Like a Dream' },
+    gloss: {
+      zh: '知道嗎，知道嗎？此時應當是綠葉繁茂、紅花凋減了。',
+      en: 'Do you know, do you know? By now the green must be lush and the red grown thin.'
+    },
+    query: '"知否，知否" "應是綠肥紅瘦" 李清照 如夢令 全詞 寫作背景'
+  },
+  {
+    id: 'liqingzhao-zuihuayin',
+    form: 'song',
+    lines: ['莫道不銷魂，簾捲西風，', '人比黃花瘦。'],
+    author: { zh: '李清照', en: 'Li Qingzhao' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《醉花陰·薄霧濃雲愁永晝》', en: 'Tipsy in the Flower Shade' },
+    gloss: {
+      zh: '別說不令人黯然神傷，西風捲起門簾時，人影比窗前黃菊還要消瘦。',
+      en: 'Do not say it fails to undo the soul: as the west wind lifts the blind, one grows thinner than the yellow chrysanthemums.'
+    },
+    query: '"莫道不銷魂" "人比黃花瘦" 李清照 醉花陰 全詞 寫作背景'
+  },
+  {
+    id: 'liqingzhao-wulingchun',
+    form: 'song',
+    lines: ['只恐雙溪舴艋舟，', '載不動許多愁。'],
+    author: { zh: '李清照', en: 'Li Qingzhao' },
+    era: { zh: '南宋', en: 'Southern Song' },
+    title: { zh: '《武陵春·風住塵香花已盡》', en: 'Spring in Wuling' },
+    gloss: {
+      zh: '只怕雙溪那艘蚱蜢般的小船，承載不動這麼多的愁緒。',
+      en: 'I only fear the little grasshopper boat on Twin Streams cannot carry so heavy a weight of sorrow.'
+    },
+    query: '"只恐雙溪舴艋舟" "載不動許多愁" 李清照 武陵春 全詞 寫作背景'
+  },
+  {
+    id: 'yanshu-huanxisha',
+    form: 'song',
+    lines: ['無可奈何花落去，', '似曾相識燕歸來。'],
+    author: { zh: '晏殊', en: 'Yan Shu' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《浣溪沙·一曲新詞酒一杯》', en: 'Silk-Washing Stream' },
+    gloss: {
+      zh: '無可挽回地看著花瓣飄落，像是曾經見過的燕子又飛回來了。',
+      en: 'Helplessly the blossoms fall away; a swallow that seems familiar returns.'
+    },
+    query: '"無可奈何花落去" "似曾相識燕歸來" 晏殊 浣溪沙 全詞 寫作背景'
+  },
+  {
+    id: 'yanshu-dielianhua',
+    form: 'song',
+    lines: ['昨夜西風凋碧樹，', '獨上高樓，望盡天涯路。'],
+    author: { zh: '晏殊', en: 'Yan Shu' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《蝶戀花·檻菊愁煙蘭泣露》', en: 'Butterflies in Love with Flowers' },
+    gloss: {
+      zh: '昨夜西風吹凋了碧綠的樹木，獨自登上高樓，望盡延伸到天邊的路。',
+      en: 'Last night the west wind withered the green trees; alone I climb the tall tower, gazing to the very end of the road.'
+    },
+    query: '"昨夜西風凋碧樹" "望盡天涯路" 晏殊 蝶戀花 全詞 寫作背景'
+  },
+  {
+    id: 'liuyong-yulinling-1',
+    form: 'song',
+    lines: ['今宵酒醒何處？', '楊柳岸、曉風殘月。'],
+    author: { zh: '柳永', en: 'Liu Yong' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《雨霖鈴·寒蟬淒切》', en: 'Bells Ringing in the Rain' },
+    gloss: {
+      zh: '今晚酒醒時會在何處呢？大概就在楊柳河岸邊，面對拂曉微風與殘月。',
+      en: 'Where will I wake from wine tonight? Along a willow-lined bank, beneath morning wind and waning moon.'
+    },
+    query: '"今宵酒醒何處" "楊柳岸、曉風殘月" 柳永 雨霖鈴 全詞 寫作背景'
+  },
+  {
+    id: 'liuyong-dielianhua',
+    form: 'song',
+    lines: ['衣帶漸寬終不悔，', '為伊消得人憔悴。'],
+    author: { zh: '柳永', en: 'Liu Yong' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《蝶戀花·佇倚危樓風細細》', en: 'Butterflies in Love with Flowers' },
+    gloss: {
+      zh: '衣帶日漸寬鬆始終不悔，為了那個人就算人漸憔悴也甘願。',
+      en: 'Though my sash grows looser I never regret it; for that person I am willing to grow thin and worn.'
+    },
+    query: '"衣帶漸寬終不悔" "為伊消得人憔悴" 柳永 蝶戀花 全詞 寫作背景'
+  },
+  {
+    id: 'ouyangxiu-yulouchun',
+    form: 'song',
+    lines: ['人生自是有情痴，', '此恨不關風與月。'],
+    author: { zh: '歐陽修', en: 'Ouyang Xiu' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《玉樓春·尊前擬把歸期說》', en: 'Spring in Jade Pavilion' },
+    gloss: {
+      zh: '人生本來就有深情與執著，這份遺憾其實與清風明月無關。',
+      en: 'Human life naturally carries devotion and longing; this ache has nothing to do with wind or moon.'
+    },
+    query: '"人生自是有情痴" "此恨不關風與月" 歐陽修 玉樓春 全詞 寫作背景'
+  },
+  {
+    id: 'ouyangxiu-dielianhua',
+    form: 'song',
+    lines: ['雨橫風狂三月暮，', '門掩黃昏，無計留春住。'],
+    author: { zh: '歐陽修', en: 'Ouyang Xiu' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《蝶戀花·庭院深深深幾許》', en: 'Butterflies in Love with Flowers' },
+    gloss: {
+      zh: '三月末風狂雨驟，門扉掩上了黃昏，無計可施留下春天。',
+      en: 'Slanting rain and wild wind close the third month; the door shuts on dusk, with no way to keep the spring.'
+    },
+    query: '"雨橫風狂三月暮" "門掩黃昏" 歐陽修 蝶戀花 全詞 寫作背景'
+  },
+  {
+    id: 'qinguan-queqiaoxian',
+    form: 'song',
+    lines: ['兩情若是久長時，', '又豈在朝朝暮暮。'],
+    author: { zh: '秦觀', en: 'Qin Guan' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《鵲橋仙·纖雲弄巧》', en: 'Immortal at the Magpie Bridge' },
+    gloss: {
+      zh: '彼此的情意若是能長長久久，又何必在於每一天朝夕相伴。',
+      en: 'If two hearts hold fast through time, need they stay together every morning and evening?'
+    },
+    query: '"兩情若是久長時" "又豈在朝朝暮暮" 秦觀 鵲橋仙 全詞 寫作背景'
+  },
+  {
+    id: 'hezhu-qingyuan',
+    form: 'song',
+    lines: ['試問閒愁都幾許？', '一川煙草，滿城風絮，梅子黃時雨。'],
+    author: { zh: '賀鑄', en: 'He Zhu' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《青玉案·凌波不過橫塘路》', en: 'Green Jade Table' },
+    gloss: {
+      zh: '若問閒愁究竟有多少？滿川煙霧裡的芳草、滿城飛舞的柳絮，還有梅子轉黃時的綿雨。',
+      en: 'If you ask how deep idle sorrow runs: a plain of misty grass, a city of drifting catkins, and rain when the plums turn yellow.'
+    },
+    query: '"一川煙草，滿城風絮，梅子黃時雨" 賀鑄 青玉案 全詞 寫作背景'
+  },
+  {
+    id: 'jiangkui-yangzhouman',
+    form: 'song',
+    lines: ['二十四橋仍在，', '波心蕩、冷月無聲。'],
+    author: { zh: '姜夔', en: 'Jiang Kui' },
+    era: { zh: '南宋 · 1176', en: 'Southern Song · 1176' },
+    title: { zh: '《揚州慢·淮左名都》', en: 'Slow Tune of Yangzhou' },
+    gloss: {
+      zh: '二十四橋依然還在，水波中央輕輕蕩著一輪無聲的冷月。',
+      en: 'Twenty-Four Bridges still remains; in the ripples, a cold moon sways without a sound.'
+    },
+    query: '"二十四橋仍在" "冷月無聲" 姜夔 揚州慢 全詞 寫作背景'
+  },
+  {
+    id: 'jiangjie-yumeiren',
+    form: 'song',
+    lines: ['悲歡離合總無情，', '一任階前、點滴到天明。'],
+    author: { zh: '蔣捷', en: 'Jiang Jie' },
+    era: { zh: '宋末元初', en: 'Late Song / Early Yuan' },
+    title: { zh: '《虞美人·聽雨》', en: 'Listening to Rain' },
+    gloss: {
+      zh: '悲歡離合總是無情，就隨階前的雨聲一滴一滴落到天亮吧。',
+      en: 'Joy, grief, parting, and reunion remain indifferent—let the rain outside the steps drip on until daybreak.'
+    },
+    query: '"悲歡離合總無情" "點滴到天明" 蔣捷 虞美人 聽雨 全詞 寫作背景'
+  },
+  {
+    id: 'fanzhongyan-sumuzhe',
+    form: 'song',
+    lines: ['碧雲天，黃葉地，', '秋色連波，波上寒煙翠。'],
+    author: { zh: '范仲淹', en: 'Fan Zhongyan' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《蘇幕遮·懷舊》', en: 'Recalling the Past' },
+    gloss: {
+      zh: '藍天白雲，滿地黃葉，秋色一路連向江波，江面上浮起一層微寒的翠綠煙霧。',
+      en: 'Blue-cloud sky, yellow-leaf earth; autumn color meets the waves, cold green mist drifting above them.'
+    },
+    query: '"碧雲天，黃葉地" "波上寒煙翠" 范仲淹 蘇幕遮 全詞 寫作背景'
+  },
+  {
+    id: 'yanjidao-linjiangxian',
+    form: 'song',
+    lines: ['當時明月在，', '曾照彩雲歸。'],
+    author: { zh: '晏幾道', en: 'Yan Jidao' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《臨江仙·夢後樓臺高鎖》', en: 'Immortal by the River' },
+    gloss: {
+      zh: '當年的那輪明月仍在天邊，曾經照耀著她像彩雲般歸去。',
+      en: 'The bright moon of that time is still there; once it lit the painted clouds on their way home.'
+    },
+    query: '"當時明月在" "曾照彩雲歸" 晏幾道 臨江仙 全詞 寫作背景'
+  },
+  {
+    id: 'wangguan-busuanzi',
+    form: 'song',
+    lines: ['水是眼波橫，', '山是眉峰聚。'],
+    author: { zh: '王觀', en: 'Wang Guan' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《卜算子·送鮑浩然之浙東》', en: 'Seeing Bao Haoran Off to East Zhejiang' },
+    gloss: {
+      zh: '江水像是橫溢的眼波，遠山像是輕輕蹙起的雙眉。',
+      en: 'The water is the glance of flowing eyes; the hills are brows drawn gently together.'
+    },
+    query: '"水是眼波橫" "山是眉峰聚" 王觀 卜算子 全詞 寫作背景'
+  },
+  {
+    id: 'zhangxian-tianxianzi',
+    form: 'song',
+    lines: ['沙上並禽池上暝，', '雲破月來花弄影。'],
+    author: { zh: '張先', en: 'Zhang Xian' },
+    era: { zh: '北宋', en: 'Northern Song' },
+    title: { zh: '《天仙子·水調數聲持酒聽》', en: 'Heavenly Fairy' },
+    gloss: {
+      zh: '沙洲上的水鳥雙雙棲息，池塘漸入暮色；雲層散開，月光灑下，花朵輕擺出影子。',
+      en: 'Pairs of birds settle on the sand as dusk falls over the pond; clouds part, the moon comes through, and blossoms play with their shadows.'
+    },
+    query: '"雲破月來花弄影" 張先 天仙子 全詞 寫作背景'
+  },
+
+  // =========================================================
+  // 莊子 (24)
+  // =========================================================
+  {
+    id: 'zhuangzi-yema',
+    form: 'zhuangzi',
+    lines: ['野馬也，塵埃也，', '生物之以息相吹也。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·逍遙遊》', en: 'Zhuangzi · Free and Easy Wandering' },
+    gloss: {
+      zh: '春日浮動的氣流與微塵，都是萬物彼此以氣息吹動而成的。',
+      en: 'Shimmering heat waves and motes of dust—living things blowing one another along with their breath.'
+    },
+    query: '"野馬也，塵埃也" "生物之以息相吹也" 莊子 逍遙遊 原文'
+  },
+  {
+    id: 'zhuangzi-cangcang',
+    form: 'zhuangzi',
+    lines: ['天之蒼蒼，其正色邪？', '其遠而無所至極邪？'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·逍遙遊》', en: 'Zhuangzi · Free and Easy Wandering' },
+    gloss: {
+      zh: '天空呈現深蒼色，那是它原本的顏色嗎？還是因為太遙遠、沒有盡頭的緣故？',
+      en: 'The deep blue of the sky—is that its true color, or simply because it stretches far away without end?'
+    },
+    query: '"天之蒼蒼，其正色邪" 莊子 逍遙遊 原文'
+  },
+  {
+    id: 'zhuangzi-jiaoliao',
+    form: 'zhuangzi',
+    lines: ['鷦鷯巢於深林，不過一枝；', '偃鼠飲河，不過滿腹。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·逍遙遊》', en: 'Zhuangzi · Free and Easy Wandering' },
+    gloss: {
+      zh: '鷦鷯在深林築巢，只用到一根樹枝；鼴鼠到河邊喝水，只喝滿自己的肚子。',
+      en: 'The wren nesting in the deep forest takes no more than one branch; the mole drinking from the river takes only a bellyful.'
+    },
+    query: '"鷦鷯巢於深林" "偃鼠飲河" 莊子 逍遙遊 原文'
+  },
+  {
+    id: 'zhuangzi-wanwu-yi',
+    form: 'zhuangzi',
+    lines: ['天地與我並生，', '而萬物與我為一。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·齊物論》', en: 'Zhuangzi · Discussion on Making All Things Equal' },
+    gloss: {
+      zh: '天地和我同時共生，萬物和我合為一體。',
+      en: 'Heaven and earth were born alongside me, and the ten thousand things and I are one.'
+    },
+    query: '"天地與我並生" "萬物與我為一" 莊子 齊物論 原文'
+  },
+  {
+    id: 'zhuangzi-dakuai-yiqi',
+    form: 'zhuangzi',
+    lines: ['夫大塊噫氣，', '其名為風。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·齊物論》', en: 'Zhuangzi · Discussion on Making All Things Equal' },
+    gloss: {
+      zh: '大地吐出的一口氣息，它的名字就叫做風。',
+      en: 'The Great Clod belches out its breath, and its name is the wind.'
+    },
+    query: '"夫大塊噫氣，其名為風" 莊子 齊物論 原文'
+  },
+  {
+    id: 'zhuangzi-hudie',
+    form: 'zhuangzi',
+    lines: ['昔者莊周夢為胡蝶，', '栩栩然胡蝶也。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·齊物論》', en: 'Zhuangzi · Discussion on Making All Things Equal' },
+    gloss: {
+      zh: '從前莊周夢見自己化成一隻蝴蝶，栩栩如生、自在飛舞的蝴蝶。',
+      en: 'Once Zhuang Zhou dreamed he was a butterfly, fluttering about vividly as a butterfly.'
+    },
+    query: '"昔者莊周夢為胡蝶" 莊子 齊物論 原文'
+  },
+  {
+    id: 'zhuangzi-dadao',
+    form: 'zhuangzi',
+    lines: ['大道不稱，', '大辯不言。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·齊物論》', en: 'Zhuangzi · Discussion on Making All Things Equal' },
+    gloss: {
+      zh: '至大的道無法以名稱稱謂，至高的辯論不在於多言。',
+      en: 'The Great Way carries no label; great disputation does not speak.'
+    },
+    query: '"大道不稱，大辯不言" 莊子 齊物論 原文'
+  },
+  {
+    id: 'zhuangzi-fangsheng',
+    form: 'zhuangzi',
+    lines: ['方生方死，方死方生；', '方可方不可，方不可方可。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·齊物論》', en: 'Zhuangzi · Discussion on Making All Things Equal' },
+    gloss: {
+      zh: '正值誕生也正走向消亡，正值消亡也正蘊含誕生；以為如此，同時也有不如此之處。',
+      en: 'Just being born is just dying, just dying is just being born; just admissible is just inadmissible.'
+    },
+    query: '"方生方死，方死方生" 莊子 齊物論 原文'
+  },
+  {
+    id: 'zhuangzi-wusheng',
+    form: 'zhuangzi',
+    lines: ['吾生也有涯，', '而知也無涯。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·養生主》', en: 'Zhuangzi · The Secret of Caring for Life' },
+    gloss: {
+      zh: '我的生命是有邊界的，而知識卻沒有盡頭。',
+      en: 'My life has a limit, while knowing has no limit.'
+    },
+    query: '"吾生也有涯，而知也無涯" 莊子 養生主 原文'
+  },
+  {
+    id: 'zhuangzi-xushi',
+    form: 'zhuangzi',
+    lines: ['虛室生白，', '吉祥止止。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·人間世》', en: 'Zhuangzi · In the World of Men' },
+    gloss: {
+      zh: '空靜的屋室裡自然映出亮光，美好安寧的氣息停留其中。',
+      en: 'In an empty room, brightness is born; good fortune settles where stillness rests.'
+    },
+    query: '"虛室生白，吉祥止止" 莊子 人間世 原文'
+  },
+  {
+    id: 'zhuangzi-wuyong',
+    form: 'zhuangzi',
+    lines: ['人皆知有用之用，', '而莫知無用之用也。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·人間世》', en: 'Zhuangzi · In the World of Men' },
+    gloss: {
+      zh: '人人都知道有用的用處，卻沒有人察覺無用也有它的用處。',
+      en: 'Everyone knows the use of the useful, yet no one knows the use of the useless.'
+    },
+    query: '"人皆知有用之用，而莫知無用之用也" 莊子 人間世 原文'
+  },
+  {
+    id: 'zhuangzi-zhishui',
+    form: 'zhuangzi',
+    lines: ['人莫鑑於流水，', '而鑑於止水。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·德充符》', en: 'Zhuangzi · The Sign of Virtue Complete' },
+    gloss: {
+      zh: '沒有人會拿流動的水來照見自己，而是對著靜止的水面照見自己。',
+      en: 'No one looks for their reflection in running water; people look into still water.'
+    },
+    query: '"人莫鑑於流水，而鑑於止水" 莊子 德充符 原文'
+  },
+  {
+    id: 'zhuangzi-xiangru',
+    form: 'zhuangzi',
+    lines: ['相濡以沫，', '不如相忘於江湖。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·大宗師》', en: 'Zhuangzi · The Great and Venerable Teacher' },
+    gloss: {
+      zh: '泉水乾涸時彼此用口沫濡濕對方，不如在寬闊的江湖裡各自安然相忘。',
+      en: 'Better than moistening one another with froth on dry ground is forgetting one another in the wide rivers and lakes.'
+    },
+    query: '"相濡以沫，不如相忘於江湖" 莊子 大宗師 原文'
+  },
+  {
+    id: 'zhuangzi-dakuai-zai',
+    form: 'zhuangzi',
+    lines: ['夫大塊載我以形，勞我以生，', '佚我以老，息我以死。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·大宗師》', en: 'Zhuangzi · The Great and Venerable Teacher' },
+    gloss: {
+      zh: '大地賦予我形體，以生命讓我勞作，以年老讓我安逸，以死亡讓我歇息。',
+      en: 'The Great Clod burdens me with form, labors me with life, eases me in old age, and rests me in death.'
+    },
+    query: '"夫大塊載我以形" 莊子 大宗師 原文'
+  },
+  {
+    id: 'zhuangzi-yuxiangzao',
+    form: 'zhuangzi',
+    lines: ['魚相造乎水，', '人相造乎道。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·大宗師》', en: 'Zhuangzi · The Great and Venerable Teacher' },
+    gloss: {
+      zh: '魚群在水中各得其所，人在道之中也自然相安。',
+      en: 'Fish thrive among each other in water; people thrive among each other in the Way.'
+    },
+    query: '"魚相造乎水，人相造乎道" 莊子 大宗師 原文'
+  },
+  {
+    id: 'zhuangzi-ruojing',
+    form: 'zhuangzi',
+    lines: ['至人之用心若鏡，', '不將不迎，應而不藏。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·應帝王》', en: 'Zhuangzi · Fit for Emperors and Kings' },
+    gloss: {
+      zh: '至人運用心念如同一面鏡子，不送行、不迎候，隨來映照而不留存。',
+      en: 'The perfected person uses the mind like a mirror: neither chasing nor welcoming, responding without storing away.'
+    },
+    query: '"至人之用心若鏡" "不將不迎，應而不藏" 莊子 應帝王 原文'
+  },
+  {
+    id: 'zhuangzi-jingwa',
+    form: 'zhuangzi',
+    lines: ['井蛙不可以語於海者，拘於虛也；', '夏蟲不可以語於冰者，篤於時也。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·秋水》', en: 'Zhuangzi · Autumn Floods' },
+    gloss: {
+      zh: '井底的蛙無法與牠談大海，是受限於所處的空間；夏天的蟲無法與牠談冰，是受限於所處的時節。',
+      en: 'You cannot speak of the sea to a well-frog, bound by its space; you cannot speak of ice to a summer insect, bound by its season.'
+    },
+    query: '"井蛙不可以語於海者" "夏蟲不可以語於冰者" 莊子 秋水 原文'
+  },
+  {
+    id: 'zhuangzi-zifeiyu',
+    form: 'zhuangzi',
+    lines: ['子非魚，', '安知魚之樂？'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·秋水》', en: 'Zhuangzi · Autumn Floods' },
+    gloss: {
+      zh: '你並不是魚，怎麼知道魚的快樂呢？',
+      en: 'You are not a fish—how do you know the joy of fish?'
+    },
+    query: '"子非魚，安知魚之樂" 莊子 秋水 原文'
+  },
+  {
+    id: 'zhuangzi-yongzhi',
+    form: 'zhuangzi',
+    lines: ['用志不分，', '乃凝於神。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·達生》', en: 'Zhuangzi · Mastering Life' },
+    gloss: {
+      zh: '心意集中而不分散，精神便能凝聚到極為純粹的境地。',
+      en: 'When intent is undivided, the spirit gathers into stillness.'
+    },
+    query: '"用志不分，乃凝於神" 莊子 達生 原文'
+  },
+  {
+    id: 'zhuangzi-danruoshui',
+    form: 'zhuangzi',
+    lines: ['君子之交淡若水，', '小人之交甘若醴。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·山木》', en: 'Zhuangzi · The Mountain Tree' },
+    gloss: {
+      zh: '君子的交情平淡如水，小人的交情甘甜如甜酒。',
+      en: 'The fellowship of the noble is clear and light as water; that of the petty is sweet as rich wine.'
+    },
+    query: '"君子之交淡若水" 莊子 山木 原文'
+  },
+  {
+    id: 'zhuangzi-songjun',
+    form: 'zhuangzi',
+    lines: ['送君者皆自崖而反，', '君自此遠矣。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·山木》', en: 'Zhuangzi · The Mountain Tree' },
+    gloss: {
+      zh: '送行的人都到岸邊便折返了，你將從此走向遠方。',
+      en: 'All who see you off turn back at the shore; from here you go on far ahead.'
+    },
+    query: '"送君者皆自崖而反，君自此遠矣" 莊子 山木 原文'
+  },
+  {
+    id: 'zhuangzi-damei',
+    form: 'zhuangzi',
+    lines: ['天地有大美而不言，', '四時有明法而不議。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·知北遊》', en: 'Zhuangzi · Knowledge Wandered North' },
+    gloss: {
+      zh: '天地有著廣大的美卻不開口言說，四季有著分明的秩序卻不加議論。',
+      en: 'Heaven and earth possess great beauty yet do not speak; the four seasons keep clear laws yet do not argue.'
+    },
+    query: '"天地有大美而不言" "四時有明法而不議" 莊子 知北遊 原文'
+  },
+  {
+    id: 'zhuangzi-baiju',
+    form: 'zhuangzi',
+    lines: ['人生天地之間，', '若白駒之過隙，忽然而已。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·知北遊》', en: 'Zhuangzi · Knowledge Wandered North' },
+    gloss: {
+      zh: '人活在天地之間，就像白駒飛越門縫一般，轉眼之間罷了。',
+      en: 'Human life between heaven and earth passes like a white colt glimpsed through a crack in a wall—just a flash.'
+    },
+    query: '"若白駒之過隙，忽然而已" 莊子 知北遊 原文'
+  },
+  {
+    id: 'zhuangzi-wangyan',
+    form: 'zhuangzi',
+    lines: ['筌者所以在魚，得魚而忘筌；', '言者所以在意，得意而忘言。'],
+    author: { zh: '莊周', en: 'Zhuang Zhou' },
+    era: { zh: '戰國', en: 'Warring States' },
+    title: { zh: '《莊子·外物》', en: 'Zhuangzi · External Things' },
+    gloss: {
+      zh: '魚籠是用來捕魚的，捉到魚便忘了魚籠；語言是用來傳意的，領會了意便忘了語言。',
+      en: 'The trap exists for the fish; once you catch the fish, forget the trap. Words exist for meaning; once you grasp the meaning, forget the words.'
+    },
+    query: '"得魚而忘筌" "得意而忘言" 莊子 外物 原文'
+  },
+
+  // =========================================================
+  // 江戶古典俳句 (34)
+  // =========================================================
+  {
+    id: 'basho-furuike',
+    form: 'haiku',
+    lines: ['古池や', '蛙飛びこむ', '水の音'],
+    reading: 'furuike ya / kawazu tobikomu / mizu no oto',
+    kigo: { zh: '蛙', en: 'kawazu (frog)' },
+    season: 'spring',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1686', en: 'Early Edo · 1686' },
+    title: { zh: '《蛙合》', en: 'Kawazu-awase (Frog Contest)' },
+    gloss: {
+      zh: '古池邊，青蛙躍入水中，一聲水響。',
+      en: 'An ancient pond—a frog jumps in; the sound of water.'
+    },
+    query: '"古池や 蛙飛びこむ 水の音" 松尾芭蕉 句意 背景'
+  },
+  {
+    id: 'basho-shizukasa',
+    form: 'haiku',
+    lines: ['閑さや', '岩にしみ入る', '蝉の声'],
+    reading: 'shizukasa ya / iwa ni shimiiru / semi no koe',
+    kigo: { zh: '蝉', en: 'semi (cicada)' },
+    season: 'summer',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '如此靜謐，連蟬鳴也彷彿滲進了山岩之中。',
+      en: 'Stillness—sinking into the rocks, the voice of cicadas.'
+    },
+    query: '"閑さや 岩にしみ入る 蝉の声" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-natsukusa',
+    form: 'haiku',
+    lines: ['夏草や', '兵どもが', '夢の跡'],
+    reading: 'natsukusa ya / tsuwamono-domo ga / yume no ato',
+    kigo: { zh: '夏草', en: 'natsukusa (summer grass)' },
+    season: 'summer',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '一片茂盛的夏草啊，那是往昔武士們夢境的遺痕。',
+      en: 'Summer grasses—all that remains of warriors’ dreams.'
+    },
+    query: '"夏草や 兵どもが 夢の跡" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-samidare',
+    form: 'haiku',
+    lines: ['五月雨を', 'あつめて早し', '最上川'],
+    reading: 'samidare o / atsumete hayashi / mogami-gawa',
+    kigo: { zh: '五月雨', en: 'samidare (early summer rain)' },
+    season: 'summer',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '匯聚了梅雨季所有雨水的最上川，奔流得飛快。',
+      en: 'Gathering all the fifth-month rains, how swift the Mogami River runs.'
+    },
+    query: '"五月雨を あつめて早し 最上川" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-araumi',
+    form: 'haiku',
+    lines: ['荒海や', '佐渡によこたふ', '天河'],
+    reading: 'araumi ya / sado ni yokotau / ama no gawa',
+    kigo: { zh: '天河', en: 'ama no gawa (Milky Way)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '洶湧的荒海之上，銀河橫跨向佐渡島。',
+      en: 'A wild sea—stretching across to Sado Island, the River of Heaven.'
+    },
+    query: '"荒海や 佐渡によこたふ 天河" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-tabiniyande',
+    form: 'haiku',
+    lines: ['旅に病んで', '夢は枯野を', 'かけ廻る'],
+    reading: 'tabi ni yande / yume wa kareno o / kakemeguru',
+    kigo: { zh: '枯野', en: 'kareno (withered field)' },
+    season: 'winter',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1694', en: 'Early Edo · 1694' },
+    title: { zh: '《笈日記》', en: 'Oi Nikki' },
+    gloss: {
+      zh: '在旅途中病倒了，夢境仍在枯黃的原野間奔馳。',
+      en: 'Falling ill on a journey, my dreams wander round across withered fields.'
+    },
+    query: '"旅に病んで 夢は枯野を かけ廻る" 松尾芭蕉 辞世 句意 背景'
+  },
+  {
+    id: 'basho-akifukaki',
+    form: 'haiku',
+    lines: ['秋深き', '隣は何を', 'する人ぞ'],
+    reading: 'aki fukaki / tonari wa nani o / suru hito zo',
+    kigo: { zh: '秋深し', en: 'aki fukaki (deep autumn)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1694', en: 'Early Edo · 1694' },
+    title: { zh: '《笈日記》', en: 'Oi Nikki' },
+    gloss: {
+      zh: '深秋時節，隔壁住著的究竟是做什麼的人呢？',
+      en: 'Deep autumn—my neighbor, I wonder what sort of life they live.'
+    },
+    query: '"秋深き 隣は何を する人ぞ" 松尾芭蕉 笈日記 背景'
+  },
+  {
+    id: 'basho-yukuharu',
+    form: 'haiku',
+    lines: ['行く春や', '鳥啼き魚の', '目は涙'],
+    reading: 'yuku haru ya / tori naki uo no / me wa namida',
+    kigo: { zh: '行く春', en: 'yuku haru (passing spring)' },
+    season: 'spring',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '春天將盡離去，連鳥兒也在啼鳴，魚的眼裡彷彿也含著淚。',
+      en: 'Spring departs—birds cry out, and tears stand in the eyes of fish.'
+    },
+    query: '"行く春や 鳥啼き魚の 目は涙" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-sumiregusa',
+    form: 'haiku',
+    lines: ['山路来て', '何やらゆかし', 'すみれ草'],
+    reading: 'yamaji kite / nani yara yukashi / sumiregusa',
+    kigo: { zh: '菫草', en: 'sumiregusa (wild violet)' },
+    season: 'spring',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1685', en: 'Early Edo · 1685' },
+    title: { zh: '《野ざらし紀行》', en: 'Nozarashi Kikō' },
+    gloss: {
+      zh: '沿著山路走來，路邊的小堇花莫名散發著令人眷戀的氣韻。',
+      en: 'Coming down a mountain path, somehow quietly endearing—a clump of wild violets.'
+    },
+    query: '"山路来て 何やらゆかし すみれ草" 松尾芭蕉 野ざらし紀行 背景'
+  },
+  {
+    id: 'basho-kareeda',
+    form: 'haiku',
+    lines: ['枯枝に', '烏のとまりけり', '秋の暮'],
+    reading: 'kareeda ni / karasu no tomarikeri / aki no kure',
+    kigo: { zh: '秋の暮', en: 'aki no kure (autumn dusk)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《曠野》', en: 'Arano' },
+    gloss: {
+      zh: '一隻烏鴉停棲在枯枝上，正值秋日的暮色。',
+      en: 'On a bare branch a crow has come to perch—autumn evening.'
+    },
+    query: '"枯枝に 烏のとまりけり 秋の暮" 松尾芭蕉 句意 背景'
+  },
+  {
+    id: 'basho-hatsushigure',
+    form: 'haiku',
+    lines: ['初しぐれ', '猿も小蓑を', 'ほしげ也'],
+    reading: 'hatsushigure / saru mo komino o / hoshige nari',
+    kigo: { zh: '初時雨', en: 'hatsushigure (first winter drizzle)' },
+    season: 'winter',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《猿蓑》', en: 'Sarumino' },
+    gloss: {
+      zh: '初冬的第一場冷雨，連山猴也看起來想要一件小蓑衣似的。',
+      en: 'First winter drizzle—even the monkey seems to wish for a little straw cloak.'
+    },
+    query: '"初しぐれ 猿も小蓑を ほしげ也" 松尾芭蕉 猿蓑 背景'
+  },
+  {
+    id: 'basho-konomichi',
+    form: 'haiku',
+    lines: ['此道や', '行く人なしに', '秋の暮'],
+    reading: 'kono michi ya / yuku hito nashi ni / aki no kure',
+    kigo: { zh: '秋の暮', en: 'aki no kure (autumn dusk)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1694', en: 'Early Edo · 1694' },
+    title: { zh: '《笈日記》', en: 'Oi Nikki' },
+    gloss: {
+      zh: '這條路上啊，再也沒有行人走過，唯有秋日的暮色。',
+      en: 'Along this road no one walks—only autumn dusk.'
+    },
+    query: '"此道や 行く人なしに 秋の暮" 松尾芭蕉 笈日記 背景'
+  },
+  {
+    id: 'basho-nazuna',
+    form: 'haiku',
+    lines: ['よく見れば', '薺花さく', '垣ねかな'],
+    reading: 'yoku mireba / nazuna hana saku / kakine kana',
+    kigo: { zh: '薺の花', en: 'nazuna no hana (shepherd’s purse blossom)' },
+    season: 'spring',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《続虚栗》', en: 'Zoku Minashiguri' },
+    gloss: {
+      zh: '仔細一看，矮籬腳邊竟悄悄開著不起眼的薺菜花。',
+      en: 'Looking closely by the hedge, tiny shepherd’s-purse blossoms are in bloom.'
+    },
+    query: '"よく見れば 薺花さく 垣ねかな" 松尾芭蕉 句意 背景'
+  },
+  {
+    id: 'basho-ishiyama',
+    form: 'haiku',
+    lines: ['石山の', '石より白し', '秋の風'],
+    reading: 'ishiyama no / ishi yori shiroshi / aki no kaze',
+    kigo: { zh: '秋の風', en: 'aki no kaze (autumn wind)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1689', en: 'Early Edo · 1689' },
+    title: { zh: '《奥の細道》', en: 'Oku no Hosomichi' },
+    gloss: {
+      zh: '拂過石山的秋風，比山上的白石還要更白。',
+      en: 'Whiter than the pale rocks of Ishiyama—the wind of autumn.'
+    },
+    query: '"石山の 石より白し 秋の風" 松尾芭蕉 奥の細道 背景'
+  },
+  {
+    id: 'basho-umegaka',
+    form: 'haiku',
+    lines: ['梅が香に', 'のつと日の出る', '山路かな'],
+    reading: 'ume ga ka ni / notto hi no deru / yamaji kana',
+    kigo: { zh: '梅が香', en: 'ume ga ka (plum blossom scent)' },
+    season: 'spring',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期 · 1694', en: 'Early Edo · 1694' },
+    title: { zh: '《炭俵》', en: 'Sumidawara' },
+    gloss: {
+      zh: '一陣梅花清香中，太陽忽然從山路間躍了出來。',
+      en: 'Through the scent of plum blossoms, the sun suddenly pops up along the mountain path.'
+    },
+    query: '"梅が香に のつと日の出る 山路かな" 松尾芭蕉 炭俵 背景'
+  },
+  {
+    id: 'basho-byogan',
+    form: 'haiku',
+    lines: ['病雁の', '夜さむに落ちて', '旅ねかな'],
+    reading: 'byōgan no / yosamu ni ochite / tabine kana',
+    kigo: { zh: '夜寒', en: 'yosamu (cold autumn night)' },
+    season: 'autumn',
+    author: { zh: '松尾芭蕉', en: 'Matsuo Bashō' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《猿蓑》', en: 'Sarumino' },
+    gloss: {
+      zh: '一隻生病的野雁在秋夜寒風裡落宿，正如我在旅途中的孤眠。',
+      en: 'A sick wild goose drops into the cold night—resting on a journey.'
+    },
+    query: '"病雁の 夜さむに落ちて 旅ねかな" 松尾芭蕉 猿蓑 背景'
+  },
+  {
+    id: 'buson-nanohana',
+    form: 'haiku',
+    lines: ['菜の花や', '月は東に', '日は西に'],
+    reading: 'nanohana ya / tsuki wa higashi ni / hi wa nishi ni',
+    kigo: { zh: '菜の花', en: 'nanohana (rapeseed blossom)' },
+    season: 'spring',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '一望無際的油菜花田啊，月亮在東邊升起，夕陽在西邊落下。',
+      en: 'Field of mustard blossoms—the moon stands in the east, the sun in the west.'
+    },
+    query: '"菜の花や 月は東に 日は西に" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-harunoumi',
+    form: 'haiku',
+    lines: ['春の海', 'ひねもすのたり', 'のたりかな'],
+    reading: 'haru no umi / hinemosu notari / notari kana',
+    kigo: { zh: '春の海', en: 'haru no umi (spring sea)' },
+    season: 'spring',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '春天的海面，一整天都緩緩地、輕輕地起伏著。',
+      en: 'The spring sea—all day long, gently swelling, swelling.'
+    },
+    query: '"春の海 ひねもすのたり のたりかな" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-samidare',
+    form: 'haiku',
+    lines: ['さみだれや', '大河を前に', '家二軒'],
+    reading: 'samidare ya / taiga o mae ni / ie niken',
+    kigo: { zh: '五月雨', en: 'samidare (early summer rain)' },
+    season: 'summer',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '連綿的梅雨中，奔騰大河面前佇立著兩間小屋。',
+      en: 'Early summer rain—facing the wide flooded river, just two houses.'
+    },
+    query: '"さみだれや 大河を前に 家二軒" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-aosagi',
+    form: 'haiku',
+    lines: ['夕風や', '水青鷺の', '脛を打つ'],
+    reading: 'yūkaze ya / mizu aosagi no / sune o utsu',
+    kigo: { zh: '青鷺', en: 'aosagi (grey heron)' },
+    season: 'summer',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '傍晚的風吹來，水波輕拍著蒼鷺修長的小腿。',
+      en: 'Evening breeze—rippling water laps against the grey heron’s shins.'
+    },
+    query: '"夕風や 水青鷺の 脛を打つ" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-ekisui',
+    form: 'haiku',
+    lines: ['易水に', '葱流るる', '寒さかな'],
+    reading: 'ekisui ni / nebuka nagaruru / samusa kana',
+    kigo: { zh: '葱・寒し', en: 'nebuka / samusa (winter leek & chill)' },
+    season: 'winter',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '寒冷的易水河面上，一根青蔥漂流而過的涼意啊。',
+      en: 'Down the Yi River a scallion drifts along—what a biting chill.'
+    },
+    query: '"易水に 葱流るる 寒さかな" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-botan',
+    form: 'haiku',
+    lines: ['牡丹散りて', '打ち重なりぬ', '二三片'],
+    reading: 'botan chirite / uchikasanarinu / nisanpen',
+    kigo: { zh: '牡丹散る', en: 'botan chiru (falling peony)' },
+    season: 'summer',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '牡丹謝了，兩三片花瓣輕輕相疊著落在地上。',
+      en: 'A peony falls, two or three petals coming to rest one upon another.'
+    },
+    query: '"牡丹散りて 打ち重なりぬ 二三片" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-hanaibara',
+    form: 'haiku',
+    lines: ['愁ひつつ', '岡にのぼれば', '花いばら'],
+    reading: 'ureitsutsu / oka ni noboreba / hana ibara',
+    kigo: { zh: '花いばら', en: 'hana ibara (wild rose blossom)' },
+    season: 'summer',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《蕪村句集》', en: 'Buson Kushū' },
+    gloss: {
+      zh: '心懷惆悵走上小山丘，野薔薇正開著白花。',
+      en: 'Climbing the hill in quiet gloom, wild briar roses in bloom.'
+    },
+    query: '"愁ひつつ 岡にのぼれば 花いばら" 与謝蕪村 蕪村句集 背景'
+  },
+  {
+    id: 'buson-shiraume',
+    form: 'haiku',
+    lines: ['しら梅に', '明くる夜ばかりと', 'なりにけり'],
+    reading: 'shiraume ni / akuru yo bakari to / narinikeri',
+    kigo: { zh: '白梅', en: 'shiraume (white plum blossom)' },
+    season: 'spring',
+    author: { zh: '與謝蕪村', en: 'Yosa Buson' },
+    era: { zh: '江戶中期 · 1783', en: 'Mid Edo · 1783' },
+    title: { zh: '《から檜葉》', en: 'Karahiba' },
+    gloss: {
+      zh: '只剩下迎向白梅花開、漸漸破曉的夜晚了。',
+      en: 'Now there are only nights breaking to dawn among white plum blossoms.'
+    },
+    query: '"しら梅に 明くる夜ばかりと なりにけり" 与謝蕪村 辞世 背景'
+  },
+  {
+    id: 'issa-tsuyunoyo',
+    form: 'haiku',
+    lines: ['露の世は', '露の世ながら', 'さりながら'],
+    reading: 'tsuyu no yo wa / tsuyu no yo nagara / sarinagara',
+    kigo: { zh: '露', en: 'tsuyu (autumn dew)' },
+    season: 'autumn',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期 · 1819', en: 'Late Edo · 1819' },
+    title: { zh: '《おらが春》', en: 'Oraga Haru' },
+    gloss: {
+      zh: '這朝露般短暫的世間，雖然終究如露水般易逝，然而……',
+      en: 'A world of dew is a world of dew—and yet, and yet.'
+    },
+    query: '"露の世は 露の世ながら さりながら" 小林一茶 おらが春 背景'
+  },
+  {
+    id: 'issa-yasegaeru',
+    form: 'haiku',
+    lines: ['やせ蛙', '負けるな一茶', 'これに有り'],
+    reading: 'yasegaeru / makeruna issa / kore ni ari',
+    kigo: { zh: '蛙', en: 'kawazu / kaeru (frog)' },
+    season: 'spring',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期', en: 'Late Edo' },
+    title: { zh: '《七番日記》', en: 'Shichiban Nikki' },
+    gloss: {
+      zh: '瘦小的青蛙呀，別輸了，一茶就在這裡為你加油。',
+      en: 'Skinny little frog, don’t give up—Issa is right here.'
+    },
+    query: '"やせ蛙 負けるな一茶 これに有り" 小林一茶 七番日記 背景'
+  },
+  {
+    id: 'issa-suzumenoko',
+    form: 'haiku',
+    lines: ['雀の子', 'そこのけそこのけ', '御馬が通る'],
+    reading: 'suzume no ko / sokonoke sokonoke / o-uma ga tōru',
+    kigo: { zh: '雀の子', en: 'suzume no ko (baby sparrow)' },
+    season: 'spring',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期 · 1819', en: 'Late Edo · 1819' },
+    title: { zh: '《おらが春》', en: 'Oraga Haru' },
+    gloss: {
+      zh: '小麻雀快讓開、快讓開，大馬要經過囉。',
+      en: 'Baby sparrow, move aside, move aside—a noble horse is passing.'
+    },
+    query: '"雀の子 そこのけそこのけ 御馬が通る" 小林一茶 おらが春 背景'
+  },
+  {
+    id: 'issa-katatsumuri',
+    form: 'haiku',
+    lines: ['かたつむり', 'そろそろ登れ', '富士の山'],
+    reading: 'katatsumuri / sorosoro nobore / fuji no yama',
+    kigo: { zh: '蝸牛', en: 'katatsumuri (snail)' },
+    season: 'summer',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期', en: 'Late Edo' },
+    title: { zh: '《八番日記》', en: 'Hachiban Nikki' },
+    gloss: {
+      zh: '小蝸牛啊，就這樣慢慢地、慢慢地往富士山爬上去吧。',
+      en: 'Snail, climb slowly, slowly up Mount Fuji.'
+    },
+    query: '"かたつむり そろそろ登れ 富士の山" 小林一茶 八番日記 背景'
+  },
+  {
+    id: 'issa-yukigoshaku',
+    form: 'haiku',
+    lines: ['これがまあ', 'つひの栖か', '雪五尺'],
+    reading: 'kore ga mā / tsui no sumika ka / yuki goshaku',
+    kigo: { zh: '雪', en: 'yuki (snow)' },
+    season: 'winter',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期', en: 'Late Edo' },
+    title: { zh: '《株番》', en: 'Kabuban' },
+    gloss: {
+      zh: '這地方就是我最後的歸宿了嗎？積雪足足有五尺深。',
+      en: 'So this, then, is my final home—five feet of snow.'
+    },
+    query: '"これがまあ つひの栖か 雪五尺" 小林一茶 株番 背景'
+  },
+  {
+    id: 'issa-yukidoke',
+    form: 'haiku',
+    lines: ['雪とけて', '村一ぱいの', '子どもかな'],
+    reading: 'yuki tokete / mura ippai no / kodomo kana',
+    kigo: { zh: '雪解', en: 'yukidoke (melting snow)' },
+    season: 'spring',
+    author: { zh: '小林一茶', en: 'Kobayashi Issa' },
+    era: { zh: '江戶後期', en: 'Late Edo' },
+    title: { zh: '《七番日記》', en: 'Shichiban Nikki' },
+    gloss: {
+      zh: '積雪融化了，整個村子瞬間滿滿都是孩子們的身影啊。',
+      en: 'The snow melts—and suddenly the whole village brims with children.'
+    },
+    query: '"雪とけて 村一ぱいの 子どもかな" 小林一茶 七番日記 背景'
+  },
+  {
+    id: 'chiyoni-asagao',
+    form: 'haiku',
+    lines: ['朝顔に', 'つるべとられて', 'もらひ水'],
+    reading: 'asagao ni / tsurube torarete / morai-mizu',
+    kigo: { zh: '朝顔', en: 'asagao (morning glory)' },
+    season: 'autumn',
+    author: { zh: '加賀千代女', en: 'Kaga no Chiyo-ni' },
+    era: { zh: '江戶中期', en: 'Mid Edo' },
+    title: { zh: '《千代尼句集》', en: 'Chiyo-ni Kushū' },
+    gloss: {
+      zh: '牽牛花纏住了井邊水桶，便向鄰居借點水用吧。',
+      en: 'The well-bucket claimed by morning glories—I go to borrow water.'
+    },
+    query: '"朝顔に つるべとられて もらひ水" 加賀千代女 句意 背景'
+  },
+  {
+    id: 'kyorai-ouou',
+    form: 'haiku',
+    lines: ['応々と', 'いへど叩くや', '雪の門'],
+    reading: 'ō-ō to / iedo tataku ya / yuki no kado',
+    kigo: { zh: '雪', en: 'yuki (snow)' },
+    season: 'winter',
+    author: { zh: '向井去來', en: 'Mukai Kyorai' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《猿蓑》', en: 'Sarumino' },
+    gloss: {
+      zh: '雖然喊著「來了、來了」，大雪裡的敲門聲還是響個不停。',
+      en: '“Coming, coming!” I call out—yet still the knocking at the snow-bound gate.'
+    },
+    query: '"応々と いへど叩くや 雪の門" 向井去来 猿蓑 背景'
+  },
+  {
+    id: 'ransetsu-umeichirin',
+    form: 'haiku',
+    lines: ['梅一輪', '一輪ほどの', '暖かさ'],
+    reading: 'ume ichirin / ichirin hodo no / atatakasa',
+    kigo: { zh: '梅', en: 'ume (plum blossom)' },
+    season: 'spring',
+    author: { zh: '服部嵐雪', en: 'Hattori Ransetsu' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《玄峰集》', en: 'Genpōshū' },
+    gloss: {
+      zh: '開了一朵梅花，天氣便恰好透出一朵花那麼一點點的暖意。',
+      en: 'One plum blossom opens—just one blossom’s worth of warmth.'
+    },
+    query: '"梅一輪 一輪ほどの 暖かさ" 服部嵐雪 玄峰集 背景'
+  },
+  {
+    id: 'kikaku-meigetsu',
+    form: 'haiku',
+    lines: ['名月や', '畳の上に', '松の影'],
+    reading: 'meigetsu ya / tatami no ue ni / matsu no kage',
+    kigo: { zh: '名月', en: 'meigetsu (harvest moon)' },
+    season: 'autumn',
+    author: { zh: '寶井其角', en: 'Takarai Kikaku' },
+    era: { zh: '江戶前期', en: 'Early Edo' },
+    title: { zh: '《五元集》', en: 'Gogenshū' },
+    gloss: {
+      zh: '中秋明月照進屋裡，在榻榻米上映出清晰的松影。',
+      en: 'Harvest moon—upon the tatami mat lies the shadow of a pine.'
+    },
+    query: '"名月や 畳の上に 松の影" 宝井其角 五元集 背景'
+  }
+];
+
+if (typeof module !== 'undefined') module.exports = { VERSES };
+</script>
+<script>
+'use strict';
+
+// One Verse — warm xuan-paper anthology deck with full-cycle Fisher-Yates shuffle,
+// local bookmarks, #id deep linking, optional soft brush-turn chime, and 18-language shell.
+const STORAGE_KEY = 'one-verse:state:v1';
+const SCHEMA_VERSION = 1;
+const ALL_VERSES = typeof VERSES !== 'undefined' ? VERSES : [];
+const VERSE_BY_ID = new Map(ALL_VERSES.map(v => [v.id, v]));
+
+let state = {
+  schemaVersion: SCHEMA_VERSION,
+  lang: '',
+  sound: true,
+  glossMode: false,
+  deck: [],
+  cursor: 0,
+  bookmarks: []
+};
+
+let currentLang = 'zh-TW';
+let activeVerseId = '';
+let audioCtx = null;
+let toastTimer = null;
+let turnTimer = null;
+let undoAction = null;
+
+function readStorage() {
+  try {
+    const raw = localStorage.getItem('archive:one-verse:v001:' + STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeStorage() {
+  try {
+    localStorage.setItem('archive:one-verse:v001:' + STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota or restricted private browsing failures.
+  }
+}
+
+function clearStorage() {
+  try {
+    localStorage.removeItem('archive:one-verse:v001:' + STORAGE_KEY);
+  } catch {
+    // Ignore storage access errors.
+  }
+}
+
+function shuffledIds(avoidFirstId) {
+  const arr = ALL_VERSES.map(v => v.id);
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (avoidFirstId && arr.length > 1 && arr[0] === avoidFirstId) {
+    const swap = 1 + Math.floor(Math.random() * (arr.length - 1));
+    [arr[0], arr[swap]] = [arr[swap], arr[0]];
+  }
+  return arr;
+}
+
+function sanitizeDeck(deck) {
+  if (!Array.isArray(deck) || deck.length !== ALL_VERSES.length) return null;
+  const seen = new Set();
+  for (const id of deck) {
+    if (!VERSE_BY_ID.has(id) || seen.has(id)) return null;
+    seen.add(id);
+  }
+  return deck.slice();
+}
+
+function loadState() {
+  const saved = readStorage();
+  if (saved) {
+    if (typeof saved.lang === 'string' && (!saved.lang || Object.hasOwn(messages, saved.lang))) {
+      state.lang = saved.lang;
+    }
+    if (typeof saved.sound === 'boolean') state.sound = saved.sound;
+    if (typeof saved.glossMode === 'boolean') state.glossMode = saved.glossMode;
+    if (Array.isArray(saved.bookmarks)) {
+      const unique = [];
+      const seen = new Set();
+      for (const id of saved.bookmarks) {
+        if (typeof id === 'string' && VERSE_BY_ID.has(id) && !seen.has(id)) {
+          seen.add(id);
+          unique.push(id);
+        }
+      }
+      state.bookmarks = unique;
+    }
+    const cleanDeck = sanitizeDeck(saved.deck);
+    if (cleanDeck) {
+      state.deck = cleanDeck;
+      if (Number.isInteger(saved.cursor) && saved.cursor >= 0 && saved.cursor < cleanDeck.length) {
+        state.cursor = saved.cursor;
+      }
+    }
+  }
+  if (!state.deck.length && ALL_VERSES.length) {
+    state.deck = shuffledIds();
+    state.cursor = 0;
+  }
+}
+
+function resolveLanguage() {
+  const params = new URLSearchParams(location.search);
+  const urlLang = matchLanguage(params.get('lang'));
+  if (urlLang) return urlLang;
+  if (state.lang && Object.hasOwn(messages, state.lang)) return state.lang;
+  return detectLanguage(navigator.languages, navigator.language);
+}
+
+function glossKey(lang) {
+  return lang === 'zh-TW' || lang === 'zh-CN' ? 'zh' : 'en';
+}
+
+function pad3(n) {
+  return String(n).padStart(3, '0');
+}
+
+function showToast(text, onUndo) {
+  const toast = document.getElementById('toast');
+  const toastText = document.getElementById('toastText');
+  const undoBtn = document.getElementById('toastUndo');
+  if (!toast || !toastText) return;
+  if (toastTimer) clearTimeout(toastTimer);
+  toastText.textContent = text;
+  undoAction = typeof onUndo === 'function' ? onUndo : null;
+  if (undoBtn) {
+    undoBtn.hidden = !undoAction;
+    undoBtn.textContent = messages[currentLang].bookmarkUndo;
+  }
+  toast.hidden = false;
+  toastTimer = setTimeout(() => {
+    toast.hidden = true;
+    undoAction = null;
+  }, undoAction ? 3600 : 1900);
+}
+
+// Gentle xuan-paper page whisper + distant wooden resonance (distinct from world-words)
+function playPageSound() {
+  if (!state.sound) return;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    const now = audioCtx.currentTime;
+
+    // Layer 1: soft low-frequency xuan-paper slide (115ms)
+    const duration = 0.115;
+    const frameCount = Math.max(1, Math.floor(audioCtx.sampleRate * duration));
+    const buffer = audioCtx.createBuffer(1, frameCount, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < frameCount; i++) {
+      const env = Math.sin(Math.PI * (i / frameCount));
+      data[i] = (Math.random() * 2 - 1) * env * 0.16;
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1120, now);
+    filter.frequency.exponentialRampToValueAtTime(760, now + duration);
+    filter.Q.value = 1.05;
+
+    const nGain = audioCtx.createGain();
+    nGain.gain.setValueAtTime(0.001, now);
+    nGain.gain.linearRampToValueAtTime(0.12, now + 0.02);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + duration + 0.01);
+
+    // Layer 2: barely audible muted wooden chime overtone
+    const osc = audioCtx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(392, now);
+    osc.frequency.exponentialRampToValueAtTime(386, now + 0.19);
+    const oGain = audioCtx.createGain();
+    oGain.gain.setValueAtTime(0.0005, now);
+    oGain.gain.linearRampToValueAtTime(0.022, now + 0.012);
+    oGain.gain.exponentialRampToValueAtTime(0.0005, now + 0.21);
+    osc.connect(oGain);
+    oGain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 0.22);
+  } catch {
+    // Softly ignore autoplay or audio hardware errors.
+  }
+}
+
+function closeAudioQuietly() {
+  if (!audioCtx) return;
+  try {
+    if (audioCtx.state !== 'closed') audioCtx.close().catch(() => {});
+  } catch {}
+  audioCtx = null;
+}
+
+function updateFeedbackLink() {
+  const feedback = document.getElementById('feedback');
+  if (!feedback) return;
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=one-verse&v=' +
+    encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
+}
+
+function renderCard(verse, animate) {
+  if (!verse) return;
+  const card = document.getElementById('card');
+  const apply = () => {
+    activeVerseId = verse.id;
+    const t = messages[currentLang];
+    const gk = glossKey(currentLang);
+    const altKey = gk === 'zh' ? 'en' : 'zh';
+    const deckPos = state.deck.indexOf(verse.id);
+    const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
+
+    document.getElementById('cardIndex').textContent = pad3(idxNum) + ' / ' + pad3(ALL_VERSES.length);
+    document.getElementById('cardForm').textContent = t['form_' + verse.form] || verse.form;
+
+    const textEl = document.getElementById('verseText');
+    textEl.replaceChildren();
+    const totalChars = verse.lines.join('').length;
+    textEl.classList.toggle('is-haiku', verse.form === 'haiku');
+    textEl.classList.toggle('is-long', verse.form !== 'haiku' && totalChars >= 22);
+    for (const line of verse.lines) {
+      const span = document.createElement('span');
+      span.className = 'verse-line';
+      span.textContent = line;
+      textEl.append(span);
+    }
+
+    const readingEl = document.getElementById('verseReading');
+    if (verse.form === 'haiku' && verse.reading) {
+      readingEl.textContent = verse.reading;
+      readingEl.hidden = false;
+    } else {
+      readingEl.hidden = true;
+      readingEl.textContent = '';
+    }
+
+    const kigoEl = document.getElementById('verseKigo');
+    if (verse.form === 'haiku' && verse.kigo) {
+      const seasonLabel = t['season_' + verse.season] || verse.season;
+      kigoEl.textContent = t.kigoPrefix + verse.kigo[gk] + ' · ' + seasonLabel;
+      kigoEl.hidden = false;
+    } else {
+      kigoEl.hidden = true;
+      kigoEl.textContent = '';
+    }
+
+    // Minimal mode leaves Tang/Song/Zhuangzi open to personal interpretation in zh-TW/zh-CN,
+    // while always showing literal gloss for haiku and for non-Chinese UI locales.
+    const glossEl = document.getElementById('verseGloss');
+    const altEl = document.getElementById('verseGlossAlt');
+    const showPrimaryGloss = verse.form === 'haiku' || gk === 'en' || state.glossMode;
+    if (showPrimaryGloss) {
+      glossEl.textContent = verse.gloss[gk];
+      glossEl.hidden = false;
+    } else {
+      glossEl.hidden = true;
+      glossEl.textContent = '';
+    }
+    if (state.glossMode) {
+      altEl.textContent = verse.gloss[altKey];
+      altEl.hidden = false;
+    } else {
+      altEl.hidden = true;
+      altEl.textContent = '';
+    }
+
+    // Mandatory attribution: author, era/year, and work title on every card
+    document.getElementById('verseAuthor').textContent = verse.author[gk];
+    document.getElementById('verseEra').textContent = verse.era[gk];
+    document.getElementById('verseTitle').textContent = verse.title[gk];
+
+    const searchBtn = document.getElementById('searchBtn');
+    if (searchBtn) {
+      searchBtn.setAttribute('href', 'https://www.google.com/search?q=' + encodeURIComponent(verse.query));
+    }
+
+    const isSaved = state.bookmarks.includes(verse.id);
+    const bmBtn = document.getElementById('bookmarkBtn');
+    if (bmBtn) {
+      bmBtn.setAttribute('aria-pressed', String(isSaved));
+      bmBtn.setAttribute('aria-label', isSaved ? t.bookmarkRemove : t.bookmarkAdd);
+    }
+  };
+
+  const reduceMotion = typeof matchMedia === 'function' &&
+    matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!animate || !card || reduceMotion) {
+    apply();
+    return;
+  }
+  if (turnTimer) clearTimeout(turnTimer);
+  card.classList.add('is-turning');
+  turnTimer = setTimeout(() => {
+    apply();
+    card.classList.remove('is-turning');
+  }, 120);
+}
+
+function renderBookmarks() {
+  const list = document.getElementById('bookmarkList');
+  const empty = document.getElementById('bookmarkEmpty');
+  const count = document.getElementById('bookmarkCount');
+  if (!list || !empty || !count) return;
+
+  const t = messages[currentLang];
+  const gk = glossKey(currentLang);
+  count.textContent = String(state.bookmarks.length);
+  empty.hidden = state.bookmarks.length > 0;
+  list.replaceChildren();
+
+  for (const id of state.bookmarks) {
+    const verse = VERSE_BY_ID.get(id);
+    if (!verse) continue;
+    const li = document.createElement('li');
+    li.className = 'bookmark-item';
+
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.className = 'bookmark-jump';
+    const title = document.createElement('strong');
+    title.textContent = verse.lines.join(' ');
+    const sub = document.createElement('span');
+    sub.textContent = verse.author[gk] + ' · ' + verse.era[gk] + ' · ' + verse.title[gk];
+    jump.append(title, sub);
+    jump.addEventListener('click', () => {
+      const idx = state.deck.indexOf(id);
+      if (idx >= 0) {
+        state.cursor = idx;
+        writeStorage();
+      }
+      renderCard(verse, true);
+      updateHash(id);
+      const dlg = document.getElementById('helpDialog');
+      if (dlg?.open) dlg.close();
+    });
+
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'bookmark-del';
+    del.textContent = '×';
+    del.setAttribute('aria-label', t.bookmarkRemoveLabel + ' ' + verse.lines[0]);
+    del.addEventListener('click', () => removeBookmark(id));
+
+    li.append(jump, del);
+    list.append(li);
+  }
+}
+
+function updatePrefsUI() {
+  const t = messages[currentLang];
+  const soundBtn = document.getElementById('soundToggle');
+  if (soundBtn) {
+    soundBtn.setAttribute('aria-pressed', String(state.sound));
+    soundBtn.textContent = state.sound ? t.soundOn : t.soundOff;
+  }
+  const glossBtn = document.getElementById('glossToggle');
+  if (glossBtn) {
+    glossBtn.setAttribute('aria-pressed', String(state.glossMode));
+    glossBtn.textContent = state.glossMode ? t.glossBoth : t.glossMinimal;
+  }
+}
+
+function applyLanguage(lang) {
+  currentLang = Object.hasOwn(messages, lang) ? lang : 'en';
+  const t = messages[currentLang];
+  document.documentElement.lang = currentLang;
+  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.appName;
+
+  const titleEl = document.getElementById('appTitle');
+  if (titleEl) titleEl.textContent = t.appName;
+
+  const versionEl = document.getElementById('version');
+  if (versionEl && typeof RELEASE === 'string') {
+    versionEl.textContent = RELEASE + ' · Beta';
+  }
+
+  for (const el of document.querySelectorAll('[data-text]')) {
+    const key = el.dataset.text;
+    if (key && Object.hasOwn(t, key)) {
+      el.textContent = t[key];
+    }
+  }
+
+  const langSelect = document.getElementById('language');
+  if (langSelect) {
+    langSelect.setAttribute('aria-label', t.language);
+    langSelect.value = state.lang;
+  }
+  const helpBtn = document.getElementById('help');
+  if (helpBtn) helpBtn.setAttribute('aria-label', t.help);
+  const closeBtn = document.getElementById('close');
+  if (closeBtn) closeBtn.setAttribute('aria-label', t.close);
+  const otherApps = document.getElementById('otherApps');
+  if (otherApps) otherApps.setAttribute('aria-label', t.otherAppsAria);
+
+  updateFeedbackLink();
+  updatePrefsUI();
+  renderBookmarks();
+
+  const currentVerse = VERSE_BY_ID.get(activeVerseId) || VERSE_BY_ID.get(state.deck[state.cursor]) || ALL_VERSES[0];
+  renderCard(currentVerse, false);
+}
+
+function populateLanguageSelect() {
+  const select = document.getElementById('language');
+  if (!select) return;
+  select.replaceChildren();
+  const autoOpt = document.createElement('option');
+  autoOpt.value = '';
+  autoOpt.dataset.text = 'auto';
+  autoOpt.textContent = messages[currentLang].auto;
+  select.append(autoOpt);
+  for (const [code, dict] of Object.entries(messages)) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = dict.name;
+    select.append(opt);
+  }
+}
+
+function updateHash(id) {
+  if (!id || !VERSE_BY_ID.has(id)) return;
+  try {
+    if (location.protocol !== 'file:') {
+      history.replaceState(history.state, '', '#' + encodeURIComponent(id));
+    } else {
+      location.hash = encodeURIComponent(id);
+    }
+  } catch {
+    // Ignore history restrictions.
+  }
+}
+
+function drawNext() {
+  if (!ALL_VERSES.length) return;
+  const lastId = state.deck[state.cursor] || activeVerseId;
+  let nextCursor = state.cursor + 1;
+  if (nextCursor >= state.deck.length) {
+    state.deck = shuffledIds(lastId);
+    nextCursor = 0;
+    showToast(messages[currentLang].cycleDone);
+  }
+  state.cursor = nextCursor;
+  const nextVerse = VERSE_BY_ID.get(state.deck[state.cursor]) || ALL_VERSES[0];
+  writeStorage();
+  playPageSound();
+  renderCard(nextVerse, true);
+  updateHash(nextVerse.id);
+}
+
+function toggleBookmark() {
+  if (!activeVerseId || !VERSE_BY_ID.has(activeVerseId)) return;
+  const idx = state.bookmarks.indexOf(activeVerseId);
+  if (idx >= 0) {
+    removeBookmark(activeVerseId);
+  } else {
+    state.bookmarks.unshift(activeVerseId);
+    writeStorage();
+    renderBookmarks();
+    renderCard(VERSE_BY_ID.get(activeVerseId), false);
+    showToast(messages[currentLang].savedBookmark);
+  }
+}
+
+function removeBookmark(id) {
+  const idx = state.bookmarks.indexOf(id);
+  if (idx < 0) return;
+  state.bookmarks.splice(idx, 1);
+  writeStorage();
+  renderBookmarks();
+  if (activeVerseId === id) {
+    renderCard(VERSE_BY_ID.get(activeVerseId), false);
+  }
+  showToast(messages[currentLang].removedBookmark, () => {
+    if (!state.bookmarks.includes(id) && VERSE_BY_ID.has(id)) {
+      state.bookmarks.splice(Math.min(idx, state.bookmarks.length), 0, id);
+      writeStorage();
+      renderBookmarks();
+      if (activeVerseId === id) {
+        renderCard(VERSE_BY_ID.get(activeVerseId), false);
+      }
+    }
+  });
+}
+
+function copyFallback(text) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function buildShareURL(verse) {
+  if (location.protocol === 'http:' || location.protocol === 'https:') {
+    const url = new URL(location.href);
+    url.hash = encodeURIComponent(verse.id);
+    return url.href;
+  }
+  return 'https://peterkuo.github.io/one-verse/#' + encodeURIComponent(verse.id);
+}
+
+async function shareCurrentCard() {
+  const verse = VERSE_BY_ID.get(activeVerseId);
+  if (!verse) return;
+  updateHash(verse.id);
+  const url = buildShareURL(verse);
+  const gk = glossKey(currentLang);
+  const text = verse.lines.join(' ') + ' — ' + verse.author[gk] + ' ' + verse.title[gk];
+
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: messages[currentLang].appName, text, url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(messages[currentLang].copied);
+      return;
+    } catch {
+      // Fall through to execCommand fallback.
+    }
+  }
+  if (copyFallback(url)) {
+    showToast(messages[currentLang].copied);
+  } else {
+    showToast(messages[currentLang].shareFailed);
+  }
+}
+
+function readHashVerse() {
+  try {
+    const raw = decodeURIComponent((location.hash || '').replace(/^#/, '')).trim();
+    if (raw && VERSE_BY_ID.has(raw)) return VERSE_BY_ID.get(raw);
+  } catch {
+    // Ignore malformed hash.
+  }
+  return null;
+}
+
+function showErrorEscape() {
+  const banner = document.getElementById('errorBanner');
+  if (banner) banner.hidden = false;
+}
+
+function bindEvents() {
+  document.getElementById('nextBtn')?.addEventListener('click', drawNext);
+  document.getElementById('shareBtn')?.addEventListener('click', shareCurrentCard);
+  document.getElementById('bookmarkBtn')?.addEventListener('click', toggleBookmark);
+
+  document.getElementById('help')?.addEventListener('click', () => {
+    renderBookmarks();
+    const dlg = document.getElementById('helpDialog');
+    if (dlg && !dlg.open) dlg.showModal();
+  });
+
+  document.getElementById('helpDialog')?.addEventListener('click', event => {
+    const dlg = event.currentTarget;
+    if (event.target === dlg) dlg.close();
+  });
+
+  document.getElementById('language')?.addEventListener('change', event => {
+    const chosen = event.currentTarget.value;
+    state.lang = chosen && Object.hasOwn(messages, chosen) ? chosen : '';
+    writeStorage();
+    applyLanguage(resolveLanguage());
+  });
+
+  document.getElementById('soundToggle')?.addEventListener('click', () => {
+    state.sound = !state.sound;
+    writeStorage();
+    updatePrefsUI();
+    if (state.sound) playPageSound();
+  });
+
+  document.getElementById('glossToggle')?.addEventListener('click', () => {
+    state.glossMode = !state.glossMode;
+    writeStorage();
+    updatePrefsUI();
+    const verse = VERSE_BY_ID.get(activeVerseId);
+    if (verse) renderCard(verse, false);
+  });
+
+  document.getElementById('toastUndo')?.addEventListener('click', () => {
+    if (typeof undoAction === 'function') {
+      const fn = undoAction;
+      undoAction = null;
+      if (toastTimer) clearTimeout(toastTimer);
+      document.getElementById('toast').hidden = true;
+      fn();
+    }
+  });
+
+  document.getElementById('errorReload')?.addEventListener('click', () => location.assign(location.href));
+  document.getElementById('errorReset')?.addEventListener('click', () => {
+    clearStorage();
+    location.assign(location.href);
+  });
+
+  window.addEventListener('hashchange', () => {
+    const target = readHashVerse();
+    if (target && target.id !== activeVerseId) {
+      const idx = state.deck.indexOf(target.id);
+      if (idx >= 0) {
+        state.cursor = idx;
+        writeStorage();
+      }
+      renderCard(target, true);
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && audioCtx && audioCtx.state === 'running') {
+      audioCtx.suspend().catch(() => {});
+    }
+  });
+
+  window.addEventListener('pagehide', closeAudioQuietly);
+
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const dlg = document.getElementById('helpDialog');
+
+    if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+      event.preventDefault();
+      if (dlg?.open) dlg.close();
+      else { renderBookmarks(); dlg?.showModal(); }
+      return;
+    }
+    if (dlg?.open) return;
+
+    if (event.key === 'ArrowRight' || event.key === ' ') {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      event.preventDefault();
+      drawNext();
+    } else if (event.key === 'n' || event.key === 'N') {
+      event.preventDefault();
+      drawNext();
+    } else if (event.key === 'b' || event.key === 'B') {
+      event.preventDefault();
+      toggleBookmark();
+    } else if (event.key === 's' || event.key === 'S') {
+      event.preventDefault();
+      shareCurrentCard();
+    }
+  });
+
+  window.addEventListener('error', showErrorEscape);
+  window.addEventListener('unhandledrejection', showErrorEscape);
+}
+
+function init() {
+  loadState();
+  currentLang = resolveLanguage();
+  populateLanguageSelect();
+
+  const hashed = readHashVerse();
+  if (hashed) {
+    activeVerseId = hashed.id;
+    const idx = state.deck.indexOf(hashed.id);
+    if (idx >= 0) state.cursor = idx;
+  } else {
+    activeVerseId = state.deck[state.cursor] || ALL_VERSES[0]?.id || '';
+  }
+
+  applyLanguage(currentLang);
+  bindEvents();
+}
+
+init();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.setAttribute('href', location.pathname);
+  link.download = 'one-verse-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

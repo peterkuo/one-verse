@@ -1,6 +1,6 @@
 'use strict';
 
-// Only fetch the list on demand. Each archived HTML is independent of the app cache.
+// Only fetch the list on demand. Each archived HTML is independent of the app cache (current: v002 · Beta).
 (() => {
   const panel = document.getElementById('versions');
   const list = document.getElementById('pastVersions');
