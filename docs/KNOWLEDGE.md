@@ -36,6 +36,7 @@
 
 ### 踩坑與解法
 - `2026-12-25`｜`verses.js` 批次取代日文作者字形時，連帶把 `query` 內 `与謝蕪村` 改為 `與謝蕪村`；Google 搜尋對新舊字體皆可正確對應，且繁體讀者檢索更自然。
+- `2026-12-25`｜範本繼承之 `tools/smoke.mjs` 誤將 `URL` 物件傳給 `pathToFileURL(offlinePath)`，導致 GitHub Actions CI 失敗；改為 `offlinePath.href` 後即正常。`[promote:global]`
 
 ### 🚫 故意不做／已否決方案
 - 不放說教式「今日啟發」「人生賞析」區塊。

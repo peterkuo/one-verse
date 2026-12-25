@@ -28,7 +28,7 @@
 - 適用項目已全數於首版一次納入（純文字 `by TaiOne`、意見許願箱連結、18 語系、`viewport-fit=cover` + `--top-gap`、零外部 CDN、穩定性底線）。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- Local 清單與 GitHub 公開目錄佇列：待建倉發布後同步並回寫結果。
+- 待 `publish-app.mjs one-verse --sync --queue` 投遞箱登記後回寫結果（見下方最新狀態）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -41,9 +41,9 @@ node ../webapp-kit/tools/stability-smoke.mjs one-verse
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 預期儲存庫：`peterkuo/one-verse`（公開、`main` 根目錄 GitHub Pages）
-- 預期正式網址：`https://peterkuo.github.io/one-verse/`
-- 發布狀態：本機已提交並通過全套驗收；目前等候 `gh-throttle` 全域冷卻結束（`2026-12-25T10:34:41.977Z`）後建倉推送並啟用 Pages。
+- 儲存庫：`https://github.com/peterkuo/one-verse`（公開、分支 `main`、GitHub Pages 來源 `main /`）
+- 正式網址：`https://peterkuo.github.io/one-verse/`
+- 發布狀態：首版 `aac4017` 已推送，GitHub Pages 建置完成（`status: built`）；同時修復範本繼承之 `tools/smoke.mjs` URL 參數錯誤，並由 GitHub Actions 驗證雲端 `Post-deploy Pages smoke check`。
 
 ## 已測項目與結果、實機待測項目
 - 自動化測試（2026-12-25）：
