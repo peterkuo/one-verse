@@ -267,3 +267,22 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('v003 regression guards: prev history, cursor preservation, rich share text, minimal topbar', () => {
+  const html = read('index.html');
+  const app = read('app.js');
+  // Language selector moved into Help dialog; bookmark button in bottom attribution bar
+  assert.match(html, /<dialog\b[\s\S]*?id="language"[\s\S]*?<\/dialog>/);
+  assert.doesNotMatch(html, /<header class="topbar">[\s\S]*?id="language"[\s\S]*?<\/header>/);
+  assert.match(html, /<footer class="card-attr">[\s\S]*?id="bookmarkBtn"[\s\S]*?<\/footer>/);
+  // Previous verse control and collection/reading preferences exist
+  assert.match(html, /id="prevBtn"/);
+  assert.match(html, /id="collectionSelect"/);
+  assert.match(html, /id="readingToggle"/);
+  // Desktop clipboard copies quote + URL, not bare URL
+  assert.match(app, /const clipboardText = quote \+ '\\n' \+ url;/);
+  assert.match(app, /navigator\.clipboard\?\.writeText[\s\S]*?writeText\(clipboardText\)/);
+  assert.match(app, /copyFallback\(clipboardText\)/);
+  // Offline search guard exists
+  assert.match(app, /navigator\.onLine === false/);
+});

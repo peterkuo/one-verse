@@ -2,7 +2,7 @@
 
 - **Live site:** https://peterkuo.github.io/one-verse/
 - **Public directory:** https://peterkuo.github.io/webApps/
-- **Status:** `v002 · Beta`
+- **Status:** `v003 · Beta`
 
 A quiet, minimal xuan-paper card web app presenting **1,060 public-domain classical slices** (preserving all 138 original v001 entries and `#id` anchors in order):
 
@@ -25,15 +25,17 @@ Zero preaching, zero commentary. Every card shows author, era/year, and work tit
 - **One-hand bottom action dock:**
   - **抽下一句 / Draw next** — full-deck Fisher-Yates shuffle without repeats until all 1,060 slices are read, with a subtle optional page-turn sound.
   - **Google 深挖 ↗ / Explore on Google ↗** — opens a curated search query for the full poem text and historical background in a new tab.
-  - **分享這一句 / Share this verse** — locks the card with a `#verse-id` URL hash so anyone opening the link lands directly on the same slice.
-- **Minimal mode & bilingual literal gloss toggle inside `?`:** In `zh-TW` / `zh-CN`, Chinese classics stay pure original text by default (while haiku and waka always show reading, literal gloss, and *kigo*). Toggle bilingual literal gloss anytime without adding commentary.
-- **Local bookmarks inside `?`:** Save favorites from the card corner and revisit, jump back to, or remove them (with Undo) inside the Help dialog. Saved strictly on your device.
+  - **分享這一句 / Share this verse** — copies the full verse quote, attribution, and a `#verse-id` deep link so anyone opening it lands directly on the same slice.
+- **Previous verse & non-destructive jumps:** Step back through your recent reading history (`←` / `P` or the subtle back button beside the counter). Opening a bookmark or `#id` link never overwrites your shuffle progress.
+- **Minimal mode, collections & preferences inside `?`:** Language selector, collection filter (All / Chinese Poetry / Pre-Qin & Classics / Haiku & Waka), Japanese romanization toggle, and bilingual literal gloss toggle stay neatly inside `?` so the main stage stays quiet.
+- **Local bookmarks inside `?`:** Save favorites from the bottom attribution bar and revisit, jump back to, or remove them (with Undo) inside the Help dialog. Saved strictly on your device.
 - **18-language interface shell:** Full curated texts in Traditional Chinese and English, with controls, Help, sharing, and install instructions localized in 18 languages (including RTL Arabic).
 - **Offline & portable:** Service Worker caching with separate browser/installed update modes, plus a single-file portable `offline.html` download (`Ctrl+S` / `⌘S`).
 
 ## Keyboard Shortcuts
 
 - `Space` / `→` / `N` — Draw next verse
+- `←` / `P` — Previous verse
 - `B` — Toggle bookmark
 - `S` — Share current verse
 - `?` — Open / close Help & Bookmarks

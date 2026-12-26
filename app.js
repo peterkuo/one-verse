@@ -4,14 +4,23 @@
 // local bookmarks, #id deep linking, optional soft brush-turn chime, and 18-language shell.
 const STORAGE_KEY = 'one-verse:state:v1';
 const SCHEMA_VERSION = 1;
+const MAX_HISTORY = 30;
 const ALL_VERSES = typeof VERSES !== 'undefined' ? VERSES : [];
 const VERSE_BY_ID = new Map(ALL_VERSES.map(v => [v.id, v]));
+const COLLECTIONS = {
+  all: null,
+  cn_poetry: new Set(['tang', 'song', 'yuan', 'hanwei']),
+  cn_classics: new Set(['shijing', 'chuci', 'zhuangzi', 'shishuo']),
+  jp_verse: new Set(['haiku', 'waka'])
+};
 
 let state = {
   schemaVersion: SCHEMA_VERSION,
   lang: '',
   sound: true,
   glossMode: false,
+  showReading: true,
+  collection: 'all',
   deck: [],
   cursor: 0,
   bookmarks: []
@@ -19,6 +28,7 @@ let state = {
 
 let currentLang = 'zh-TW';
 let activeVerseId = '';
+let historyStack = [];
 let audioCtx = null;
 let toastTimer = null;
 let turnTimer = null;
@@ -52,8 +62,14 @@ function clearStorage() {
   }
 }
 
-function shuffledIds(avoidFirstId) {
-  const arr = ALL_VERSES.map(v => v.id);
+function poolForCollection(collection) {
+  const forms = COLLECTIONS[collection];
+  if (!forms) return ALL_VERSES;
+  return ALL_VERSES.filter(v => forms.has(v.form));
+}
+
+function shuffledIds(avoidFirstId, collection = state.collection) {
+  const arr = poolForCollection(collection).map(v => v.id);
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -65,11 +81,13 @@ function shuffledIds(avoidFirstId) {
   return arr;
 }
 
-function sanitizeDeck(deck) {
-  if (!Array.isArray(deck) || deck.length !== ALL_VERSES.length) return null;
+function sanitizeDeck(deck, collection = state.collection) {
+  const pool = poolForCollection(collection);
+  if (!Array.isArray(deck) || deck.length !== pool.length) return null;
+  const allowed = new Set(pool.map(v => v.id));
   const seen = new Set();
   for (const id of deck) {
-    if (!VERSE_BY_ID.has(id) || seen.has(id)) return null;
+    if (!allowed.has(id) || seen.has(id)) return null;
     seen.add(id);
   }
   return deck.slice();
@@ -83,6 +101,10 @@ function loadState() {
     }
     if (typeof saved.sound === 'boolean') state.sound = saved.sound;
     if (typeof saved.glossMode === 'boolean') state.glossMode = saved.glossMode;
+    if (typeof saved.showReading === 'boolean') state.showReading = saved.showReading;
+    if (typeof saved.collection === 'string' && Object.hasOwn(COLLECTIONS, saved.collection)) {
+      state.collection = saved.collection;
+    }
     if (Array.isArray(saved.bookmarks)) {
       const unique = [];
       const seen = new Set();
@@ -94,7 +116,7 @@ function loadState() {
       }
       state.bookmarks = unique;
     }
-    const cleanDeck = sanitizeDeck(saved.deck);
+    const cleanDeck = sanitizeDeck(saved.deck, state.collection);
     if (cleanDeck) {
       state.deck = cleanDeck;
       if (Number.isInteger(saved.cursor) && saved.cursor >= 0 && saved.cursor < cleanDeck.length) {
@@ -103,7 +125,7 @@ function loadState() {
     }
   }
   if (!state.deck.length && ALL_VERSES.length) {
-    state.deck = shuffledIds();
+    state.deck = shuffledIds(null, state.collection);
     state.cursor = 0;
   }
 }
@@ -125,6 +147,40 @@ function padIndex(n) {
   return String(n).padStart(width, '0');
 }
 
+function pushHistory(id) {
+  if (!id || !VERSE_BY_ID.has(id)) return;
+  if (historyStack[historyStack.length - 1] === id) return;
+  historyStack.push(id);
+  if (historyStack.length > MAX_HISTORY) historyStack.shift();
+}
+
+function updatePrevButton() {
+  const prevBtn = document.getElementById('prevBtn');
+  if (!prevBtn) return;
+  prevBtn.disabled = historyStack.length === 0;
+  prevBtn.setAttribute('aria-label', messages[currentLang].prevCard);
+}
+
+function updateOnlineStatus() {
+  const searchBtn = document.getElementById('searchBtn');
+  if (!searchBtn) return;
+  const offline = navigator.onLine === false;
+  searchBtn.classList.toggle('is-offline', offline);
+}
+
+function hideToast() {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  try {
+    if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+      toast.hidePopover();
+    }
+  } catch {
+    // Fallback to hidden attribute.
+  }
+  toast.hidden = true;
+}
+
 function showToast(text, onUndo) {
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
@@ -138,8 +194,15 @@ function showToast(text, onUndo) {
     undoBtn.textContent = messages[currentLang].bookmarkUndo;
   }
   toast.hidden = false;
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch {
+    // Fallback to fixed overlay.
+  }
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
+    hideToast();
     undoAction = null;
   }, undoAction ? 3600 : 1900);
 }
@@ -214,7 +277,7 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v003';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=one-verse&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
 }
@@ -227,10 +290,11 @@ function renderCard(verse, animate) {
     const t = messages[currentLang];
     const gk = glossKey(currentLang);
     const altKey = gk === 'zh' ? 'en' : 'zh';
+    const deckLen = state.deck.length || ALL_VERSES.length;
     const deckPos = state.deck.indexOf(verse.id);
-    const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
+    const idxLabel = deckPos >= 0 ? padIndex(deckPos + 1) : '----';
 
-    document.getElementById('cardIndex').textContent = padIndex(idxNum) + ' / ' + padIndex(ALL_VERSES.length);
+    document.getElementById('cardIndex').textContent = idxLabel + ' / ' + padIndex(deckLen);
     document.getElementById('cardForm').textContent = t['form_' + verse.form] || verse.form;
 
     const textEl = document.getElementById('verseText');
@@ -248,7 +312,7 @@ function renderCard(verse, animate) {
     }
 
     const readingEl = document.getElementById('verseReading');
-    if (isJapaneseVerse && verse.reading) {
+    if (isJapaneseVerse && verse.reading && state.showReading) {
       readingEl.textContent = verse.reading;
       readingEl.hidden = false;
     } else {
@@ -302,6 +366,7 @@ function renderCard(verse, animate) {
       bmBtn.setAttribute('aria-pressed', String(isSaved));
       bmBtn.setAttribute('aria-label', isSaved ? t.bookmarkRemove : t.bookmarkAdd);
     }
+    updatePrevButton();
   };
 
   const reduceMotion = typeof matchMedia === 'function' &&
@@ -345,10 +410,8 @@ function renderBookmarks() {
     sub.textContent = verse.author[gk] + ' · ' + verse.era[gk] + ' · ' + verse.title[gk];
     jump.append(title, sub);
     jump.addEventListener('click', () => {
-      const idx = state.deck.indexOf(id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeVerseId && activeVerseId !== id) {
+        pushHistory(activeVerseId);
       }
       renderCard(verse, true);
       updateHash(id);
@@ -368,6 +431,27 @@ function renderBookmarks() {
   }
 }
 
+function populateCollectionSelect() {
+  const select = document.getElementById('collectionSelect');
+  if (!select) return;
+  const t = messages[currentLang];
+  select.replaceChildren();
+  const entries = [
+    ['all', t.collection_all],
+    ['cn_poetry', t.collection_cn_poetry],
+    ['cn_classics', t.collection_cn_classics],
+    ['jp_verse', t.collection_jp_verse]
+  ];
+  for (const [key, label] of entries) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = label + ' (' + poolForCollection(key).length + ')';
+    select.append(opt);
+  }
+  select.value = state.collection;
+  select.setAttribute('aria-label', t.collectionLabel);
+}
+
 function updatePrefsUI() {
   const t = messages[currentLang];
   const soundBtn = document.getElementById('soundToggle');
@@ -380,6 +464,12 @@ function updatePrefsUI() {
     glossBtn.setAttribute('aria-pressed', String(state.glossMode));
     glossBtn.textContent = state.glossMode ? t.glossBoth : t.glossMinimal;
   }
+  const readingBtn = document.getElementById('readingToggle');
+  if (readingBtn) {
+    readingBtn.setAttribute('aria-pressed', String(state.showReading));
+    readingBtn.textContent = state.showReading ? t.readingOn : t.readingOff;
+  }
+  populateCollectionSelect();
 }
 
 function applyLanguage(lang) {
@@ -456,10 +546,25 @@ function updateHash(id) {
 
 function drawNext() {
   if (!ALL_VERSES.length) return;
-  const lastId = state.deck[state.cursor] || activeVerseId;
+  if (!state.deck.length) {
+    state.deck = shuffledIds(null, state.collection);
+    state.cursor = 0;
+  }
+  if (activeVerseId) pushHistory(activeVerseId);
+
+  const currentDeckId = state.deck[state.cursor];
+  if (activeVerseId && activeVerseId !== currentDeckId && VERSE_BY_ID.has(currentDeckId)) {
+    const resumeVerse = VERSE_BY_ID.get(currentDeckId);
+    playPageSound();
+    renderCard(resumeVerse, true);
+    updateHash(resumeVerse.id);
+    return;
+  }
+
+  const lastId = currentDeckId || activeVerseId;
   let nextCursor = state.cursor + 1;
   if (nextCursor >= state.deck.length) {
-    state.deck = shuffledIds(lastId);
+    state.deck = shuffledIds(lastId, state.collection);
     nextCursor = 0;
     showToast(messages[currentLang].cycleDone);
   }
@@ -469,6 +574,17 @@ function drawNext() {
   playPageSound();
   renderCard(nextVerse, true);
   updateHash(nextVerse.id);
+}
+
+function goPrev() {
+  if (!historyStack.length) return;
+  const prevId = historyStack.pop();
+  const prevVerse = VERSE_BY_ID.get(prevId);
+  updatePrevButton();
+  if (!prevVerse) return;
+  playPageSound();
+  renderCard(prevVerse, true);
+  updateHash(prevVerse.id);
 }
 
 function toggleBookmark() {
@@ -532,17 +648,26 @@ function buildShareURL(verse) {
   return 'https://peterkuo.github.io/one-verse/#' + encodeURIComponent(verse.id);
 }
 
+function formatShareText(verse, gk) {
+  if (gk === 'zh') {
+    const quote = '「' + verse.lines.join('') + '」';
+    return quote + '—— ' + verse.author.zh + ' · ' + verse.era.zh + ' ' + verse.title.zh;
+  }
+  return '"' + verse.lines.join(' / ') + '" — ' + verse.author.en + ', ' + verse.title.en + ' (' + verse.era.en + ')';
+}
+
 async function shareCurrentCard() {
   const verse = VERSE_BY_ID.get(activeVerseId);
   if (!verse) return;
   updateHash(verse.id);
   const url = buildShareURL(verse);
   const gk = glossKey(currentLang);
-  const text = verse.lines.join(' ') + ' — ' + verse.author[gk] + ' ' + verse.title[gk];
+  const quote = formatShareText(verse, gk);
+  const clipboardText = quote + '\n' + url;
 
   if (navigator.share) {
     try {
-      await navigator.share({ title: messages[currentLang].appName, text, url });
+      await navigator.share({ title: messages[currentLang].appName, text: quote, url });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -550,14 +675,14 @@ async function shareCurrentCard() {
   }
   if (navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(clipboardText);
       showToast(messages[currentLang].copied);
       return;
     } catch {
       // Fall through to execCommand fallback.
     }
   }
-  if (copyFallback(url)) {
+  if (copyFallback(clipboardText)) {
     showToast(messages[currentLang].copied);
   } else {
     showToast(messages[currentLang].shareFailed);
@@ -580,9 +705,20 @@ function showErrorEscape() {
 }
 
 function bindEvents() {
+  document.getElementById('prevBtn')?.addEventListener('click', goPrev);
   document.getElementById('nextBtn')?.addEventListener('click', drawNext);
   document.getElementById('shareBtn')?.addEventListener('click', shareCurrentCard);
   document.getElementById('bookmarkBtn')?.addEventListener('click', toggleBookmark);
+
+  document.getElementById('searchBtn')?.addEventListener('click', event => {
+    if (navigator.onLine === false) {
+      event.preventDefault();
+      showToast(messages[currentLang].offlineSearch);
+    }
+  });
+
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
 
   document.getElementById('help')?.addEventListener('click', () => {
     renderBookmarks();
@@ -602,6 +738,19 @@ function bindEvents() {
     applyLanguage(resolveLanguage());
   });
 
+  document.getElementById('collectionSelect')?.addEventListener('change', event => {
+    const chosen = event.currentTarget.value;
+    if (!Object.hasOwn(COLLECTIONS, chosen) || chosen === state.collection) return;
+    if (activeVerseId) pushHistory(activeVerseId);
+    state.collection = chosen;
+    state.deck = shuffledIds(activeVerseId, state.collection);
+    state.cursor = 0;
+    writeStorage();
+    const nextVerse = VERSE_BY_ID.get(state.deck[0]) || ALL_VERSES[0];
+    renderCard(nextVerse, true);
+    updateHash(nextVerse.id);
+  });
+
   document.getElementById('soundToggle')?.addEventListener('click', () => {
     state.sound = !state.sound;
     writeStorage();
@@ -617,12 +766,20 @@ function bindEvents() {
     if (verse) renderCard(verse, false);
   });
 
+  document.getElementById('readingToggle')?.addEventListener('click', () => {
+    state.showReading = !state.showReading;
+    writeStorage();
+    updatePrefsUI();
+    const verse = VERSE_BY_ID.get(activeVerseId);
+    if (verse) renderCard(verse, false);
+  });
+
   document.getElementById('toastUndo')?.addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
       undoAction = null;
       if (toastTimer) clearTimeout(toastTimer);
-      document.getElementById('toast').hidden = true;
+      hideToast();
       fn();
     }
   });
@@ -636,11 +793,7 @@ function bindEvents() {
   window.addEventListener('hashchange', () => {
     const target = readHashVerse();
     if (target && target.id !== activeVerseId) {
-      const idx = state.deck.indexOf(target.id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
-      }
+      if (activeVerseId) pushHistory(activeVerseId);
       renderCard(target, true);
     }
   });
@@ -671,6 +824,13 @@ function bindEvents() {
       if (tag === 'BUTTON' || tag === 'A') return;
       event.preventDefault();
       drawNext();
+    } else if (event.key === 'ArrowLeft') {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      event.preventDefault();
+      goPrev();
+    } else if (event.key === 'p' || event.key === 'P') {
+      event.preventDefault();
+      goPrev();
     } else if (event.key === 'n' || event.key === 'N') {
       event.preventDefault();
       drawNext();
@@ -695,13 +855,12 @@ function init() {
   const hashed = readHashVerse();
   if (hashed) {
     activeVerseId = hashed.id;
-    const idx = state.deck.indexOf(hashed.id);
-    if (idx >= 0) state.cursor = idx;
   } else {
     activeVerseId = state.deck[state.cursor] || ALL_VERSES[0]?.id || '';
   }
 
   applyLanguage(currentLang);
+  updateOnlineStatus();
   bindEvents();
 }
 

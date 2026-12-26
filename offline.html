@@ -138,18 +138,17 @@ body {
   flex-shrink: 0;
 }
 
-#language {
-  min-height: var(--tap-min);
-  min-width: 112px;
-  max-width: 164px;
+.pref-select {
+  min-height: 40px;
+  min-width: 144px;
+  max-width: 210px;
   padding-inline: 12px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
-  white-space: nowrap;
+  font-size: 0.86rem;
   cursor: pointer;
 }
 
@@ -170,7 +169,7 @@ body {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.icon-btn:hover, #language:hover {
+.icon-btn:hover, .pref-select:hover {
   border-color: var(--line-strong);
   background-color: #fffef9;
 }
@@ -221,6 +220,38 @@ body {
   min-height: var(--tap-min);
   position: relative;
   z-index: 1;
+}
+
+.card-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prev-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin-inline-start: -12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.prev-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background-color: rgba(31, 28, 24, 0.045);
+}
+
+.prev-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
 }
 
 .card-index {
@@ -367,16 +398,31 @@ body {
   color: var(--ink-soft);
 }
 
-/* Mandatory quiet attribution bar (author · era · title) */
+/* Mandatory quiet attribution bar (author · era · title) + thumb-friendly bookmark */
 .card-attr {
-  padding-top: 14px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: var(--tap-min) 1fr var(--tap-min);
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.attr-main {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  position: relative;
-  z-index: 1;
+  min-width: 0;
+}
+
+.card-attr .bookmark-btn {
+  grid-column: 3;
+  justify-self: end;
+  margin-inline-end: -8px;
 }
 
 .seal-dot {
@@ -467,6 +513,10 @@ body {
   background-color: #fffef9;
 }
 
+.btn-secondary.is-offline {
+  opacity: 0.62;
+}
+
 .arrow-out {
   font-size: 0.9em;
   opacity: 0.72;
@@ -481,8 +531,9 @@ body {
 /* --- Non-shifting Toast --- */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 82px) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   background-color: var(--ink);
   color: var(--surface);
@@ -866,15 +917,35 @@ dialog details pre {
 
 /* --- Mobile Portrait --- */
 @media (max-width: 640px) {
-  #language {
-    min-width: 7.4rem;
-    max-width: 8.6rem;
+  .brand-group {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .pref-select {
+    min-width: 128px;
+    max-width: 175px;
     font-size: 0.84rem;
   }
 
-  .brand-group {
-    flex-direction: column;
-    gap: 1px;
+  .card-attr {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .attr-main {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+
+  .attr-line {
+    text-align: start;
+  }
+
+  .card-attr .bookmark-btn {
+    grid-column: 2;
+    margin-inline-end: -10px;
   }
 
   .dock {
@@ -975,7 +1046,7 @@ dialog details pre {
 
 /* --- Respect Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
-  .paper-card, .btn, .icon-btn, .bookmark-btn {
+  .paper-card, .btn, .icon-btn, .bookmark-btn, .prev-btn {
     transition: none;
   }
   .paper-card.is-turning {
@@ -989,10 +1060,9 @@ dialog details pre {
     <header class="topbar">
       <div class="brand-group">
         <strong id="appTitle" class="app-title">一句古詩</strong>
-        <span class="version-line" dir="ltr"><small id="version">v002 · Beta</small> <span class="byline">by TaiOne</span></span>
+        <span class="version-line" dir="ltr"><small id="version">v003 · Beta</small> <span class="byline">by TaiOne</span></span>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="語言"></select>
         <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -1000,14 +1070,16 @@ dialog details pre {
     <main class="stage">
       <article id="card" class="paper-card" aria-live="polite" aria-atomic="true">
         <div class="card-head">
-          <span id="cardIndex" class="card-index" dir="ltr">0001 / 1060</span>
-          <div class="card-meta">
-            <span id="cardForm" class="card-form"></span>
-            <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="加入書籤" aria-pressed="false">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
+          <div class="card-nav">
+            <button id="prevBtn" type="button" class="prev-btn" aria-label="上一句" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6"></path>
               </svg>
             </button>
+            <span id="cardIndex" class="card-index" dir="ltr">0001 / 1060</span>
+          </div>
+          <div class="card-meta">
+            <span id="cardForm" class="card-form"></span>
           </div>
         </div>
 
@@ -1020,14 +1092,21 @@ dialog details pre {
         </div>
 
         <footer class="card-attr">
-          <span class="seal-dot" aria-hidden="true"></span>
-          <p class="attr-line" dir="auto">
-            <span id="verseAuthor" class="attr-author"></span>
-            <span class="attr-sep" aria-hidden="true">·</span>
-            <span id="verseEra" class="attr-era"></span>
-            <span class="attr-sep" aria-hidden="true">·</span>
-            <cite id="verseTitle" class="attr-title"></cite>
-          </p>
+          <div class="attr-main">
+            <span class="seal-dot" aria-hidden="true"></span>
+            <p class="attr-line" dir="auto">
+              <span id="verseAuthor" class="attr-author"></span>
+              <span class="attr-sep" aria-hidden="true">·</span>
+              <span id="verseEra" class="attr-era"></span>
+              <span class="attr-sep" aria-hidden="true">·</span>
+              <cite id="verseTitle" class="attr-title"></cite>
+            </p>
+          </div>
+          <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="加入書籤" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
+            </svg>
+          </button>
         </footer>
       </article>
     </main>
@@ -1058,7 +1137,7 @@ dialog details pre {
     </nav>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="bookmarkUndo">復原</button>
   </div>
@@ -1089,12 +1168,24 @@ dialog details pre {
     <section class="dialog-section">
       <h3 data-text="prefsTitle">偏好設定</h3>
       <div class="pref-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" class="pref-select" aria-label="語言"></select>
+      </div>
+      <div class="pref-row">
+        <label for="collectionSelect" data-text="collectionLabel">閱讀選集</label>
+        <select id="collectionSelect" class="pref-select" aria-label="閱讀選集"></select>
+      </div>
+      <div class="pref-row">
         <span data-text="soundLabel">翻頁音效</span>
         <button id="soundToggle" type="button" class="chip-btn" aria-pressed="true">開啟</button>
       </div>
       <div class="pref-row">
         <span data-text="glossLabel">簡譯與雙語</span>
         <button id="glossToggle" type="button" class="chip-btn" aria-pressed="false">留白</button>
+      </div>
+      <div class="pref-row">
+        <span data-text="readingLabel">日文羅馬拼音</span>
+        <button id="readingToggle" type="button" class="chip-btn" aria-pressed="true">顯示</button>
       </div>
       <p class="muted-small" data-text="glossNote"></p>
     </section>
@@ -1113,7 +1204,7 @@ dialog details pre {
     <footer class="dialog-footer">
       <p class="muted-small" data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=one-verse&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">回報問題／建議／敲碗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=one-verse&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">回報問題／建議／敲碗</a>
         <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">查看 TaiOne 的其他應用程式 ↗</a>
         <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
 
@@ -1140,7 +1231,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -1156,7 +1247,7 @@ const messages = {
     "bookmarkAdd": "Save bookmark",
     "bookmarkRemove": "Remove bookmark",
     "bookmarkTitle": "Saved verses",
-    "bookmarkEmpty": "No saved verses yet. Tap the bookmark icon on any card to keep it here locally.",
+    "bookmarkEmpty": "No saved verses yet. Tap the bookmark icon on the card to keep it here locally.",
     "bookmarkRemoveLabel": "Remove",
     "bookmarkUndo": "Undo",
     "savedBookmark": "Saved to local bookmarks.",
@@ -1171,13 +1262,13 @@ const messages = {
     "glossNote": "Chinese classics carry zero preaching or commentary; haiku and waka always include reading, literal gloss, and kigo. UI supports 18 languages.",
     "guideTitle": "How to use",
     "guideShuffle": "Tap Draw next to read all 1060 classical slices in a shuffled deck with no repeats until every card has appeared.",
-    "guideBookmark": "Bookmark favorites on the card corner and revisit them anytime right here. Everything stays only on this device.",
+    "guideBookmark": "Tap the bookmark icon on the card to save favorites and revisit them anytime right here without losing your shuffle progress.",
     "guideShare": "Share this verse locks a link with #verse-id so anyone opening it lands directly on the same card.",
-    "guideShortcuts": "Keyboard: Space / → draws next, B toggles bookmark, S shares, ? opens Help, Esc closes, Ctrl/⌘+S saves offline HTML.",
+    "guideShortcuts": "Keyboard: Space / → draws next, ← / P goes back, B toggles bookmark, S shares, ? opens Help, Esc closes, Ctrl/⌘+S saves offline HTML.",
     "guidePrivacy": "Zero accounts, zero tracking of saved verses or clicks, zero external CDNs. Use it offline anytime.",
     "otherApps": "Explore other apps by TaiOne ↗",
     "otherAppsAria": "Explore other apps by TaiOne (opens in a new tab)",
-    "copied": "Link copied.",
+    "copied": "Verse and link copied.",
     "shareFailed": "Could not copy link. Copy the address bar URL instead.",
     "cycleDone": "Deck complete — freshly shuffled.",
     "errorFallback": "Something unexpected happened. Your saved verses remain untouched.",
@@ -1225,7 +1316,17 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "prevCard": "Previous verse",
+    "offlineSearch": "You are offline. Reconnect to search the full poem.",
+    "collectionLabel": "Collection",
+    "collection_all": "All",
+    "collection_cn_poetry": "Chinese Poetry",
+    "collection_cn_classics": "Pre-Qin & Classics",
+    "collection_jp_verse": "Haiku & Waka",
+    "readingLabel": "Japanese romanization",
+    "readingOn": "Show",
+    "readingOff": "Hide"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1237,7 +1338,7 @@ const messages = {
     "bookmarkAdd": "加入書籤",
     "bookmarkRemove": "取消書籤",
     "bookmarkTitle": "本機書籤收藏",
-    "bookmarkEmpty": "還沒有收藏任何詩句。點選紙卡右上角的書籤圖示，就會安靜保存在這台裝置裡。",
+    "bookmarkEmpty": "還沒有收藏任何詩句。點選紙卡下方的書籤圖示，就會安靜保存在這台裝置裡。",
     "bookmarkRemoveLabel": "移除",
     "bookmarkUndo": "復原",
     "savedBookmark": "已收藏至本機書籤。",
@@ -1252,13 +1353,13 @@ const messages = {
     "glossNote": "留白模式保留中文古典名句純粹原文（俳句與和歌一律附讀音、簡譯與季語）；切換雙語可同時檢視中英直譯，零說教賞析。外殼支援 18 種語系。",
     "guideTitle": "使用方式",
     "guideShuffle": "按「抽下一句」會以整副洗牌順序閱讀全部 1060 則經典切片，抽完一輪前絕不重複。",
-    "guideBookmark": "輕點紙卡右上角的書籤即可收藏，所有書籤都在這裡管理，隨時點選即可跳回原卡。",
+    "guideBookmark": "輕點紙卡下方的書籤即可收藏，所有書籤都在這裡管理，隨時點選即可跳回原卡而不影響抽牌進度。",
     "guideShare": "「分享這一句」會將目前詩句鎖定在網址 #id，對方打開就能直接看見同一張紙卡。",
-    "guideShortcuts": "鍵盤快捷鍵：空白鍵 / → 抽下一句、B 收藏、S 分享、? 開啟說明、Esc 關閉、Ctrl/⌘+S 下載離線版。",
+    "guideShortcuts": "鍵盤快捷鍵：空白鍵 / → 抽下一句、← / P 上一句、B 收藏、S 分享、? 開啟說明、Esc 關閉、Ctrl/⌘+S 下載離線版。",
     "guidePrivacy": "零帳號、零上傳、零外部 CDN，不追蹤你的閱讀與書籤，斷網也能完整使用。",
     "otherApps": "查看 TaiOne 的其他應用程式 ↗",
     "otherAppsAria": "查看 TaiOne 的其他應用程式（另開分頁）",
-    "copied": "已複製該句專屬連結。",
+    "copied": "已複製詩句與連結。",
     "shareFailed": "無法自動複製，請直接複製網址列。",
     "cycleDone": "一輪抽完，已重新洗牌。",
     "errorFallback": "發生非預期錯誤，你的書籤與資料仍然安全。",
@@ -1306,7 +1407,17 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "prevCard": "上一句",
+    "offlineSearch": "目前為離線狀態，連線後即可搜尋全詩背景。",
+    "collectionLabel": "閱讀選集",
+    "collection_all": "全部典籍",
+    "collection_cn_poetry": "中國詩詞",
+    "collection_cn_classics": "先秦子史",
+    "collection_jp_verse": "俳句與和歌",
+    "readingLabel": "日文羅馬拼音",
+    "readingOn": "顯示",
+    "readingOff": "隱藏"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1318,7 +1429,7 @@ const messages = {
     "bookmarkAdd": "加入书签",
     "bookmarkRemove": "取消书签",
     "bookmarkTitle": "本地书签收藏",
-    "bookmarkEmpty": "暂无收藏。点击卡片右上角书签图标即可保存在本机。",
+    "bookmarkEmpty": "暂无收藏。点击卡片下方书签图标即可保存在本机。",
     "bookmarkRemoveLabel": "移除",
     "bookmarkUndo": "撤销",
     "savedBookmark": "已加入本地书签。",
@@ -1333,13 +1444,13 @@ const messages = {
     "glossNote": "留白模式保留中文古典名句纯粹原文（俳句与和歌附读音、简译与季语）；切换双语可同时查看直译。界面支持 18 种语言。",
     "guideTitle": "使用方式",
     "guideShuffle": "点击“抽下一句”，按洗牌顺序浏览全部 1060 则经典切片，一轮内不重复。",
-    "guideBookmark": "点击卡片右上角书签即可收藏，全部书签仅保存于本机。",
+    "guideBookmark": "点击卡片下方书签即可收藏，全部书签仅保存于本机，跳转查看不会影响抽牌进度。",
     "guideShare": "“分享这一句”会以 #id 锁定当前卡片，打开即可直达。",
-    "guideShortcuts": "快捷键：空格 / → 下一句、B 收藏、S 分享、? 帮助、Esc 关闭、Ctrl/⌘+S 下载离线版。",
+    "guideShortcuts": "快捷键：空格 / → 下一句、← / P 上一句、B 收藏、S 分享、? 帮助、Esc 关闭、Ctrl/⌘+S 下载离线版。",
     "guidePrivacy": "无账号、零上传、无外部 CDN，离线即可完整使用。",
     "otherApps": "查看 TaiOne 的其他应用 ↗",
     "otherAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
-    "copied": "已复制该句链接。",
+    "copied": "已复制诗句与链接。",
     "shareFailed": "无法自动复制，请复制地址栏链接。",
     "cycleDone": "一轮已看完，已重新洗牌。",
     "errorFallback": "发生意外错误，你的书签仍安全保存在本机。",
@@ -1387,7 +1498,17 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "prevCard": "上一句",
+    "offlineSearch": "当前处于离线状态，联网后即可搜索全诗背景。",
+    "collectionLabel": "阅读选集",
+    "collection_all": "全部典籍",
+    "collection_cn_poetry": "中国诗词",
+    "collection_cn_classics": "先秦子史",
+    "collection_jp_verse": "俳句与和歌",
+    "readingLabel": "日文罗马拼音",
+    "readingOn": "显示",
+    "readingOff": "隐藏"
   },
   "ja": {
     "name": "日本語",
@@ -1420,7 +1541,7 @@ const messages = {
     "guidePrivacy": "アカウント不要・送信ゼロ・外部CDNなし。オフラインでも動作します。",
     "otherApps": "TaiOne の他のアプリを見る ↗",
     "otherAppsAria": "TaiOne の他のアプリを見る（新しいタブで開く）",
-    "copied": "リンクをコピーしました。",
+    "copied": "詩句とリンクをコピーしました。",
     "shareFailed": "コピーできませんでした。アドレスバーからコピーしてください。",
     "cycleDone": "全1060篇を表示したためシャッフルし直しました。",
     "errorFallback": "予期しないエラーが発生しましたが、保存データは安全です。",
@@ -1468,7 +1589,17 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "prevCard": "前の一句",
+    "offlineSearch": "オフライン中です。オンライン時に全文検索できます。",
+    "collectionLabel": "収録選集",
+    "collection_all": "すべて",
+    "collection_cn_poetry": "中国詩詞",
+    "collection_cn_classics": "先秦・古典散文",
+    "collection_jp_verse": "俳句・和歌",
+    "readingLabel": "ローマ字読み",
+    "readingOn": "表示",
+    "readingOff": "非表示"
   },
   "ko": {
     "name": "한국어",
@@ -1501,7 +1632,7 @@ const messages = {
     "guidePrivacy": "계정 없음, 업로드 없음, 외부 CDN 없음. 오프라인에서도 작동합니다.",
     "otherApps": "TaiOne의 다른 앱 보기 ↗",
     "otherAppsAria": "TaiOne의 다른 앱 보기 (새 탭에서 열림)",
-    "copied": "링크를 복사했습니다.",
+    "copied": "구절과 링크를 복사했습니다.",
     "shareFailed": "복사하지 못했습니다. 주소창의 URL을 복사하세요.",
     "cycleDone": "모든 구절을 보았습니다. 다시 섞었습니다.",
     "errorFallback": "예상치 못한 오류가 발생했지만 저장한 구절은 안전합니다.",
@@ -1549,7 +1680,17 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "prevCard": "이전 구절",
+    "offlineSearch": "오프라인 상태입니다. 연결 후 전체 시를 검색할 수 있습니다.",
+    "collectionLabel": "선집 필터",
+    "collection_all": "전체",
+    "collection_cn_poetry": "중국 시사",
+    "collection_cn_classics": "선진 고전",
+    "collection_jp_verse": "하이쿠·와카",
+    "readingLabel": "일본어 로마자 표기",
+    "readingOn": "표시",
+    "readingOff": "숨김"
   },
   "es": {
     "name": "Español",
@@ -1582,7 +1723,7 @@ const messages = {
     "guidePrivacy": "Sin cuentas, sin envíos ni CDN externos. Funciona sin conexión.",
     "otherApps": "Ver otras apps de TaiOne ↗",
     "otherAppsAria": "Ver otras apps de TaiOne (abre una nueva pestaña)",
-    "copied": "Enlace copiado.",
+    "copied": "Verso y enlace copiados.",
     "shareFailed": "No se pudo copiar. Copia la dirección del navegador.",
     "cycleDone": "Mazo completado: barajado de nuevo.",
     "errorFallback": "Ocurrió un error inesperado, pero tus versos guardados siguen intactos.",
@@ -1630,7 +1771,17 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "prevCard": "Verso anterior",
+    "offlineSearch": "Sin conexión. Conéctate para buscar el poema completo.",
+    "collectionLabel": "Colección",
+    "collection_all": "Todo",
+    "collection_cn_poetry": "Poesía china",
+    "collection_cn_classics": "Clásicos antiguos",
+    "collection_jp_verse": "Haiku y Waka",
+    "readingLabel": "Romanización japonesa",
+    "readingOn": "Mostrar",
+    "readingOff": "Ocultar"
   },
   "pt": {
     "name": "Português",
@@ -1663,7 +1814,7 @@ const messages = {
     "guidePrivacy": "Sem conta, sem envio de dados e sem CDNs externos. Funciona offline.",
     "otherApps": "Ver outros apps de TaiOne ↗",
     "otherAppsAria": "Ver outros apps de TaiOne (abre nova aba)",
-    "copied": "Link copiado.",
+    "copied": "Verso e link copiados.",
     "shareFailed": "Não foi possível copiar. Copie o endereço manualmente.",
     "cycleDone": "Ciclo completo — embaralhado novamente.",
     "errorFallback": "Algo inesperado aconteceu, mas seus favoritos estão seguros.",
@@ -1711,7 +1862,17 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "prevCard": "Verso anterior",
+    "offlineSearch": "Você está offline. Conecte-se para buscar o poema completo.",
+    "collectionLabel": "Coleção",
+    "collection_all": "Tudo",
+    "collection_cn_poetry": "Poesia chinesa",
+    "collection_cn_classics": "Clássicos antigos",
+    "collection_jp_verse": "Haicai e Waka",
+    "readingLabel": "Romanização japonesa",
+    "readingOn": "Mostrar",
+    "readingOff": "Ocultar"
   },
   "fr": {
     "name": "Français",
@@ -1744,7 +1905,7 @@ const messages = {
     "guidePrivacy": "Sans compte, sans envoi de données ni CDN externe. Utilisable hors ligne.",
     "otherApps": "Voir les autres apps de TaiOne ↗",
     "otherAppsAria": "Voir les autres apps de TaiOne (nouvel onglet)",
-    "copied": "Lien copié.",
+    "copied": "Vers et lien copiés.",
     "shareFailed": "Copie impossible. Copiez l’URL depuis la barre d’adresse.",
     "cycleDone": "Paquet terminé — mélangé de nouveau.",
     "errorFallback": "Une erreur inattendue est survenue, vos favoris restent intacts.",
@@ -1792,7 +1953,17 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "prevCard": "Vers précédent",
+    "offlineSearch": "Hors ligne. Reconnectez-vous pour rechercher le poème complet.",
+    "collectionLabel": "Collection",
+    "collection_all": "Tout",
+    "collection_cn_poetry": "Poésie chinoise",
+    "collection_cn_classics": "Classiques anciens",
+    "collection_jp_verse": "Haïku et Waka",
+    "readingLabel": "Romanisation japonaise",
+    "readingOn": "Afficher",
+    "readingOff": "Masquer"
   },
   "de": {
     "name": "Deutsch",
@@ -1825,7 +1996,7 @@ const messages = {
     "guidePrivacy": "Ohne Konto, ohne Uploads, ohne externe CDNs. Funktioniert offline.",
     "otherApps": "Weitere Apps von TaiOne ↗",
     "otherAppsAria": "Weitere Apps von TaiOne (neuer Tab)",
-    "copied": "Link kopiert.",
+    "copied": "Vers und Link kopiert.",
     "shareFailed": "Kopieren fehlgeschlagen. Kopiere die URL aus der Adressleiste.",
     "cycleDone": "Durchlauf beendet – neu gemischt.",
     "errorFallback": "Ein unerwarteter Fehler ist aufgetreten; deine Lesezeichen bleiben erhalten.",
@@ -1873,7 +2044,17 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "prevCard": "Vorheriger Vers",
+    "offlineSearch": "Offline. Verbinde dich erneut, um das ganze Gedicht zu suchen.",
+    "collectionLabel": "Sammlung",
+    "collection_all": "Alle",
+    "collection_cn_poetry": "Chinesische Lyrik",
+    "collection_cn_classics": "Antike Klassiker",
+    "collection_jp_verse": "Haiku & Waka",
+    "readingLabel": "Japanische Umschrift",
+    "readingOn": "Ein",
+    "readingOff": "Aus"
   },
   "it": {
     "name": "Italiano",
@@ -1906,7 +2087,7 @@ const messages = {
     "guidePrivacy": "Zero account, zero invii dati, zero CDN esterni. Funziona offline.",
     "otherApps": "Scopri altre app di TaiOne ↗",
     "otherAppsAria": "Scopri altre app di TaiOne (nuova scheda)",
-    "copied": "Link copiato.",
+    "copied": "Verso e link copiati.",
     "shareFailed": "Impossibile copiare. Copia l’indirizzo dalla barra.",
     "cycleDone": "Mazzo completato: rimescolato.",
     "errorFallback": "Si è verificato un errore imprevisto; i segnalibri sono al sicuro.",
@@ -1954,7 +2135,17 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "prevCard": "Verso precedente",
+    "offlineSearch": "Sei offline. Riconnettiti per cercare la poesia completa.",
+    "collectionLabel": "Raccolta",
+    "collection_all": "Tutto",
+    "collection_cn_poetry": "Poesia cinese",
+    "collection_cn_classics": "Classici antichi",
+    "collection_jp_verse": "Haiku e Waka",
+    "readingLabel": "Traslitterazione giapponese",
+    "readingOn": "Mostra",
+    "readingOff": "Nascondi"
   },
   "ru": {
     "name": "Русский",
@@ -1987,7 +2178,7 @@ const messages = {
     "guidePrivacy": "Без аккаунтов, отправки данных и внешних CDN. Работает офлайн.",
     "otherApps": "Другие приложения TaiOne ↗",
     "otherAppsAria": "Другие приложения TaiOne (новая вкладка)",
-    "copied": "Ссылка скопирована.",
+    "copied": "Стих и ссылка скопированы.",
     "shareFailed": "Не удалось скопировать. Скопируйте адрес вручную.",
     "cycleDone": "Колода пройдена и перемешана заново.",
     "errorFallback": "Произошла ошибка, но ваши закладки сохранены.",
@@ -2035,7 +2226,17 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "prevCard": "Предыдущий стих",
+    "offlineSearch": "Нет сети. Подключитесь, чтобы найти полное стихотворение.",
+    "collectionLabel": "Подборка",
+    "collection_all": "Все",
+    "collection_cn_poetry": "Китайская поэзия",
+    "collection_cn_classics": "Древняя классика",
+    "collection_jp_verse": "Хайку и Вака",
+    "readingLabel": "Романизация японского",
+    "readingOn": "Показать",
+    "readingOff": "Скрыть"
   },
   "tr": {
     "name": "Türkçe",
@@ -2068,7 +2269,7 @@ const messages = {
     "guidePrivacy": "Hesap yok, veri gönderimi yok, dış CDN yok. Çevrimdışı çalışır.",
     "otherApps": "TaiOne’un diğer uygulamaları ↗",
     "otherAppsAria": "TaiOne’un diğer uygulamaları (yeni sekme)",
-    "copied": "Bağlantı kopyalandı.",
+    "copied": "Dize ve bağlantı kopyalandı.",
     "shareFailed": "Kopyalanamadı. Adres çubuğundan kopyalayın.",
     "cycleDone": "Deste tamamlandı, yeniden karıştırıldı.",
     "errorFallback": "Beklenmedik bir hata oluştu; kayıtlarınız güvende.",
@@ -2116,7 +2317,17 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "prevCard": "Önceki dize",
+    "offlineSearch": "Çevrimdışısınız. Tam şiiri aramak için bağlanın.",
+    "collectionLabel": "Seçki",
+    "collection_all": "Tümü",
+    "collection_cn_poetry": "Çin Şiiri",
+    "collection_cn_classics": "Antik Klasikler",
+    "collection_jp_verse": "Haiku ve Waka",
+    "readingLabel": "Japonca okunuş",
+    "readingOn": "Göster",
+    "readingOff": "Gizle"
   },
   "ar": {
     "name": "العربية",
@@ -2149,7 +2360,7 @@ const messages = {
     "guidePrivacy": "بدون حسابات، دون رفع بيانات، ودون شبكات CDN خارجية. يعمل دون اتصال.",
     "otherApps": "استكشف تطبيقات TaiOne الأخرى ↗",
     "otherAppsAria": "استكشف تطبيقات TaiOne الأخرى (تفتح في علامة تبويب جديدة)",
-    "copied": "تم نسخ الرابط.",
+    "copied": "تم نسخ البيت والرابط.",
     "shareFailed": "تعذّر النسخ. انسخ الرابط من شريط العنوان.",
     "cycleDone": "انتهت المجموعة — أُعيد خلطها.",
     "errorFallback": "حدث خطأ غير متوقع، لكن أبياتك المحفوظة لا تزال آمنة.",
@@ -2197,7 +2408,17 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "prevCard": "البيت السابق",
+    "offlineSearch": "أنت غير متصل. أعد الاتصال للبحث عن القصيدة كاملة.",
+    "collectionLabel": "المجموعة",
+    "collection_all": "الكل",
+    "collection_cn_poetry": "الشعر الصيني",
+    "collection_cn_classics": "الكلاسيكيات القديمة",
+    "collection_jp_verse": "هايكو وواكا",
+    "readingLabel": "النطق اللاتيني لليابانية",
+    "readingOn": "إظهار",
+    "readingOff": "إخفاء"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2230,7 +2451,7 @@ const messages = {
     "guidePrivacy": "कोई खाता नहीं, कोई अपलोड नहीं, कोई बाहरी CDN नहीं। ऑफ़लाइन चलता है।",
     "otherApps": "TaiOne के अन्य ऐप देखें ↗",
     "otherAppsAria": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)",
-    "copied": "लिंक कॉपी हुआ।",
+    "copied": "पंक्ति और लिंक कॉपी हो गए।",
     "shareFailed": "कॉपी नहीं हो सका। पता बार से लिंक कॉपी करें।",
     "cycleDone": "सभी कार्ड पूरे — फिर से शफ़ल किए गए।",
     "errorFallback": "कोई अनपेक्षित त्रुटि हुई, आपके बुकमार्क सुरक्षित हैं।",
@@ -2278,7 +2499,17 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "prevCard": "पिछली पंक्ति",
+    "offlineSearch": "आप ऑफ़लाइन हैं। पूरी कविता खोजने के लिए इंटरनेट से जुड़ें।",
+    "collectionLabel": "संग्रह",
+    "collection_all": "सभी",
+    "collection_cn_poetry": "चीनी कविता",
+    "collection_cn_classics": "प्राचीन ग्रंथ",
+    "collection_jp_verse": "हाइकू और वाका",
+    "readingLabel": "जापानी उच्चारण",
+    "readingOn": "दिखाएँ",
+    "readingOff": "छिपाएँ"
   },
   "bn": {
     "name": "বাংলা",
@@ -2311,7 +2542,7 @@ const messages = {
     "guidePrivacy": "কোনো অ্যাকাউন্ট নেই, ডেটা আপলোড নেই, বাহ্যিক CDN নেই। অফলাইনে চলে।",
     "otherApps": "TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗",
     "otherAppsAria": "TaiOne-এর অন্যান্য অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)",
-    "copied": "লিংক কপি হয়েছে।",
+    "copied": "পঙ্‌ক্তি ও লিংক কপি হয়েছে।",
     "shareFailed": "কপি করা যায়নি। ঠিকানা বার থেকে কপি করুন।",
     "cycleDone": "সবগুলো দেখা হয়েছে — আবার শাফেল করা হলো।",
     "errorFallback": "অপ্রত্যাশিত ত্রুটি হয়েছে, তবে সংরক্ষিত পঙ্‌ক্তিগুলো নিরাপদ আছে।",
@@ -2359,7 +2590,17 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "prevCard": "আগের পঙ্‌ক্তি",
+    "offlineSearch": "আপনি অফলাইনে আছেন। সম্পূর্ণ কবিতা খুঁজতে সংযুক্ত হন।",
+    "collectionLabel": "সংকলন",
+    "collection_all": "সবগুলো",
+    "collection_cn_poetry": "চীনা কবিতা",
+    "collection_cn_classics": "প্রাচীন ধ্রুপদী",
+    "collection_jp_verse": "হাইকু ও ওয়াকা",
+    "readingLabel": "জাপানি উচ্চারণ",
+    "readingOn": "দেখান",
+    "readingOff": "লুকান"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2392,7 +2633,7 @@ const messages = {
     "guidePrivacy": "Tanpa akun, tanpa unggah data, tanpa CDN eksternal. Bisa offline.",
     "otherApps": "Lihat aplikasi lain TaiOne ↗",
     "otherAppsAria": "Lihat aplikasi lain TaiOne (tab baru)",
-    "copied": "Tautan disalin.",
+    "copied": "Bait dan tautan disalin.",
     "shareFailed": "Gagal menyalin. Salin alamat dari bilah browser.",
     "cycleDone": "Semua kartu selesai — diacak ulang.",
     "errorFallback": "Terjadi kesalahan tak terduga, tetapi marka Anda tetap aman.",
@@ -2440,7 +2681,17 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "prevCard": "Bait sebelumnya",
+    "offlineSearch": "Anda sedang luring. Sambungkan internet untuk mencari puisi lengkap.",
+    "collectionLabel": "Koleksi",
+    "collection_all": "Semua",
+    "collection_cn_poetry": "Puisi Tiongkok",
+    "collection_cn_classics": "Klasik Kuno",
+    "collection_jp_verse": "Haiku & Waka",
+    "readingLabel": "Romanisasi Jepang",
+    "readingOn": "Tampilkan",
+    "readingOff": "Sembunyikan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2473,7 +2724,7 @@ const messages = {
     "guidePrivacy": "Không tài khoản, không tải dữ liệu lên, không CDN ngoài. Dùng ngoại tuyến.",
     "otherApps": "Xem ứng dụng khác của TaiOne ↗",
     "otherAppsAria": "Xem ứng dụng khác của TaiOne (mở thẻ mới)",
-    "copied": "Đã sao chép liên kết.",
+    "copied": "Đã sao chép câu thơ và liên kết.",
     "shareFailed": "Không thể sao chép. Hãy chép URL trên thanh địa chỉ.",
     "cycleDone": "Đã hết bộ thẻ — đã xáo trộn lại.",
     "errorFallback": "Đã xảy ra lỗi ngoài ý muốn nhưng dấu trang của bạn vẫn an toàn.",
@@ -2521,7 +2772,17 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "prevCard": "Câu trước",
+    "offlineSearch": "Bạn đang ngoại tuyến. Hãy kết nối mạng để tìm toàn bài thơ.",
+    "collectionLabel": "Tuyển tập",
+    "collection_all": "Tất cả",
+    "collection_cn_poetry": "Thơ ca Trung Hoa",
+    "collection_cn_classics": "Kinh điển cổ đại",
+    "collection_jp_verse": "Haiku & Waka",
+    "readingLabel": "Phiên âm tiếng Nhật",
+    "readingOn": "Hiện",
+    "readingOff": "Ẩn"
   },
   "th": {
     "name": "ไทย",
@@ -2554,7 +2815,7 @@ const messages = {
     "guidePrivacy": "ไม่ต้องมีบัญชี ไม่อัปโหลดข้อมูล ไม่มี CDN ภายนอก ใช้งานออฟไลน์ได้",
     "otherApps": "ดูแอปอื่นของ TaiOne ↗",
     "otherAppsAria": "ดูแอปอื่นของ TaiOne (เปิดแท็บใหม่)",
-    "copied": "คัดลอกลิงก์แล้ว",
+    "copied": "คัดลอกบทกวีและลิงก์แล้ว",
     "shareFailed": "คัดลอกไม่สำเร็จ โปรดคัดลอกจากแถบที่อยู่",
     "cycleDone": "ครบทั้งสำรับแล้ว — สับไพ่ใหม่เรียบร้อย",
     "errorFallback": "เกิดข้อผิดพลาดที่ไม่คาดคิด แต่ข้อมูลที่บันทึกไว้ยังปลอดภัย",
@@ -2602,7 +2863,17 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "prevCard": "บทก่อนหน้า",
+    "offlineSearch": "คุณกำลังออฟไลน์ เชื่อมต่ออินเทอร์เน็ตเพื่อค้นหาบทกวีฉบับเต็ม",
+    "collectionLabel": "ชุดบทกวี",
+    "collection_all": "ทั้งหมด",
+    "collection_cn_poetry": "กวีนิพนธ์จีน",
+    "collection_cn_classics": "วรรณกรรมคลาสสิก",
+    "collection_jp_verse": "ไฮกุและวากะ",
+    "readingLabel": "คำอ่านภาษาญี่ปุ่น",
+    "readingOn": "แสดง",
+    "readingOff": "ซ่อน"
   }
 };
 
@@ -30642,14 +30913,23 @@ if (typeof module !== 'undefined') module.exports = { VERSES };
 // local bookmarks, #id deep linking, optional soft brush-turn chime, and 18-language shell.
 const STORAGE_KEY = 'one-verse:state:v1';
 const SCHEMA_VERSION = 1;
+const MAX_HISTORY = 30;
 const ALL_VERSES = typeof VERSES !== 'undefined' ? VERSES : [];
 const VERSE_BY_ID = new Map(ALL_VERSES.map(v => [v.id, v]));
+const COLLECTIONS = {
+  all: null,
+  cn_poetry: new Set(['tang', 'song', 'yuan', 'hanwei']),
+  cn_classics: new Set(['shijing', 'chuci', 'zhuangzi', 'shishuo']),
+  jp_verse: new Set(['haiku', 'waka'])
+};
 
 let state = {
   schemaVersion: SCHEMA_VERSION,
   lang: '',
   sound: true,
   glossMode: false,
+  showReading: true,
+  collection: 'all',
   deck: [],
   cursor: 0,
   bookmarks: []
@@ -30657,6 +30937,7 @@ let state = {
 
 let currentLang = 'zh-TW';
 let activeVerseId = '';
+let historyStack = [];
 let audioCtx = null;
 let toastTimer = null;
 let turnTimer = null;
@@ -30690,8 +30971,14 @@ function clearStorage() {
   }
 }
 
-function shuffledIds(avoidFirstId) {
-  const arr = ALL_VERSES.map(v => v.id);
+function poolForCollection(collection) {
+  const forms = COLLECTIONS[collection];
+  if (!forms) return ALL_VERSES;
+  return ALL_VERSES.filter(v => forms.has(v.form));
+}
+
+function shuffledIds(avoidFirstId, collection = state.collection) {
+  const arr = poolForCollection(collection).map(v => v.id);
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [arr[i], arr[j]] = [arr[j], arr[i]];
@@ -30703,11 +30990,13 @@ function shuffledIds(avoidFirstId) {
   return arr;
 }
 
-function sanitizeDeck(deck) {
-  if (!Array.isArray(deck) || deck.length !== ALL_VERSES.length) return null;
+function sanitizeDeck(deck, collection = state.collection) {
+  const pool = poolForCollection(collection);
+  if (!Array.isArray(deck) || deck.length !== pool.length) return null;
+  const allowed = new Set(pool.map(v => v.id));
   const seen = new Set();
   for (const id of deck) {
-    if (!VERSE_BY_ID.has(id) || seen.has(id)) return null;
+    if (!allowed.has(id) || seen.has(id)) return null;
     seen.add(id);
   }
   return deck.slice();
@@ -30721,6 +31010,10 @@ function loadState() {
     }
     if (typeof saved.sound === 'boolean') state.sound = saved.sound;
     if (typeof saved.glossMode === 'boolean') state.glossMode = saved.glossMode;
+    if (typeof saved.showReading === 'boolean') state.showReading = saved.showReading;
+    if (typeof saved.collection === 'string' && Object.hasOwn(COLLECTIONS, saved.collection)) {
+      state.collection = saved.collection;
+    }
     if (Array.isArray(saved.bookmarks)) {
       const unique = [];
       const seen = new Set();
@@ -30732,7 +31025,7 @@ function loadState() {
       }
       state.bookmarks = unique;
     }
-    const cleanDeck = sanitizeDeck(saved.deck);
+    const cleanDeck = sanitizeDeck(saved.deck, state.collection);
     if (cleanDeck) {
       state.deck = cleanDeck;
       if (Number.isInteger(saved.cursor) && saved.cursor >= 0 && saved.cursor < cleanDeck.length) {
@@ -30741,7 +31034,7 @@ function loadState() {
     }
   }
   if (!state.deck.length && ALL_VERSES.length) {
-    state.deck = shuffledIds();
+    state.deck = shuffledIds(null, state.collection);
     state.cursor = 0;
   }
 }
@@ -30763,6 +31056,40 @@ function padIndex(n) {
   return String(n).padStart(width, '0');
 }
 
+function pushHistory(id) {
+  if (!id || !VERSE_BY_ID.has(id)) return;
+  if (historyStack[historyStack.length - 1] === id) return;
+  historyStack.push(id);
+  if (historyStack.length > MAX_HISTORY) historyStack.shift();
+}
+
+function updatePrevButton() {
+  const prevBtn = document.getElementById('prevBtn');
+  if (!prevBtn) return;
+  prevBtn.disabled = historyStack.length === 0;
+  prevBtn.setAttribute('aria-label', messages[currentLang].prevCard);
+}
+
+function updateOnlineStatus() {
+  const searchBtn = document.getElementById('searchBtn');
+  if (!searchBtn) return;
+  const offline = navigator.onLine === false;
+  searchBtn.classList.toggle('is-offline', offline);
+}
+
+function hideToast() {
+  const toast = document.getElementById('toast');
+  if (!toast) return;
+  try {
+    if (typeof toast.hidePopover === 'function' && toast.matches(':popover-open')) {
+      toast.hidePopover();
+    }
+  } catch {
+    // Fallback to hidden attribute.
+  }
+  toast.hidden = true;
+}
+
 function showToast(text, onUndo) {
   const toast = document.getElementById('toast');
   const toastText = document.getElementById('toastText');
@@ -30776,8 +31103,15 @@ function showToast(text, onUndo) {
     undoBtn.textContent = messages[currentLang].bookmarkUndo;
   }
   toast.hidden = false;
+  try {
+    if (typeof toast.showPopover === 'function' && !toast.matches(':popover-open')) {
+      toast.showPopover();
+    }
+  } catch {
+    // Fallback to fixed overlay.
+  }
   toastTimer = setTimeout(() => {
-    toast.hidden = true;
+    hideToast();
     undoAction = null;
   }, undoAction ? 3600 : 1900);
 }
@@ -30852,7 +31186,7 @@ function closeAudioQuietly() {
 function updateFeedbackLink() {
   const feedback = document.getElementById('feedback');
   if (!feedback) return;
-  const rel = typeof RELEASE === 'string' ? RELEASE : 'v002';
+  const rel = typeof RELEASE === 'string' ? RELEASE : 'v003';
   feedback.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?app=one-verse&v=' +
     encodeURIComponent(rel) + '&lang=' + encodeURIComponent(currentLang));
 }
@@ -30865,10 +31199,11 @@ function renderCard(verse, animate) {
     const t = messages[currentLang];
     const gk = glossKey(currentLang);
     const altKey = gk === 'zh' ? 'en' : 'zh';
+    const deckLen = state.deck.length || ALL_VERSES.length;
     const deckPos = state.deck.indexOf(verse.id);
-    const idxNum = deckPos >= 0 ? deckPos + 1 : 1;
+    const idxLabel = deckPos >= 0 ? padIndex(deckPos + 1) : '----';
 
-    document.getElementById('cardIndex').textContent = padIndex(idxNum) + ' / ' + padIndex(ALL_VERSES.length);
+    document.getElementById('cardIndex').textContent = idxLabel + ' / ' + padIndex(deckLen);
     document.getElementById('cardForm').textContent = t['form_' + verse.form] || verse.form;
 
     const textEl = document.getElementById('verseText');
@@ -30886,7 +31221,7 @@ function renderCard(verse, animate) {
     }
 
     const readingEl = document.getElementById('verseReading');
-    if (isJapaneseVerse && verse.reading) {
+    if (isJapaneseVerse && verse.reading && state.showReading) {
       readingEl.textContent = verse.reading;
       readingEl.hidden = false;
     } else {
@@ -30940,6 +31275,7 @@ function renderCard(verse, animate) {
       bmBtn.setAttribute('aria-pressed', String(isSaved));
       bmBtn.setAttribute('aria-label', isSaved ? t.bookmarkRemove : t.bookmarkAdd);
     }
+    updatePrevButton();
   };
 
   const reduceMotion = typeof matchMedia === 'function' &&
@@ -30983,10 +31319,8 @@ function renderBookmarks() {
     sub.textContent = verse.author[gk] + ' · ' + verse.era[gk] + ' · ' + verse.title[gk];
     jump.append(title, sub);
     jump.addEventListener('click', () => {
-      const idx = state.deck.indexOf(id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
+      if (activeVerseId && activeVerseId !== id) {
+        pushHistory(activeVerseId);
       }
       renderCard(verse, true);
       updateHash(id);
@@ -31006,6 +31340,27 @@ function renderBookmarks() {
   }
 }
 
+function populateCollectionSelect() {
+  const select = document.getElementById('collectionSelect');
+  if (!select) return;
+  const t = messages[currentLang];
+  select.replaceChildren();
+  const entries = [
+    ['all', t.collection_all],
+    ['cn_poetry', t.collection_cn_poetry],
+    ['cn_classics', t.collection_cn_classics],
+    ['jp_verse', t.collection_jp_verse]
+  ];
+  for (const [key, label] of entries) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = label + ' (' + poolForCollection(key).length + ')';
+    select.append(opt);
+  }
+  select.value = state.collection;
+  select.setAttribute('aria-label', t.collectionLabel);
+}
+
 function updatePrefsUI() {
   const t = messages[currentLang];
   const soundBtn = document.getElementById('soundToggle');
@@ -31018,6 +31373,12 @@ function updatePrefsUI() {
     glossBtn.setAttribute('aria-pressed', String(state.glossMode));
     glossBtn.textContent = state.glossMode ? t.glossBoth : t.glossMinimal;
   }
+  const readingBtn = document.getElementById('readingToggle');
+  if (readingBtn) {
+    readingBtn.setAttribute('aria-pressed', String(state.showReading));
+    readingBtn.textContent = state.showReading ? t.readingOn : t.readingOff;
+  }
+  populateCollectionSelect();
 }
 
 function applyLanguage(lang) {
@@ -31094,10 +31455,25 @@ function updateHash(id) {
 
 function drawNext() {
   if (!ALL_VERSES.length) return;
-  const lastId = state.deck[state.cursor] || activeVerseId;
+  if (!state.deck.length) {
+    state.deck = shuffledIds(null, state.collection);
+    state.cursor = 0;
+  }
+  if (activeVerseId) pushHistory(activeVerseId);
+
+  const currentDeckId = state.deck[state.cursor];
+  if (activeVerseId && activeVerseId !== currentDeckId && VERSE_BY_ID.has(currentDeckId)) {
+    const resumeVerse = VERSE_BY_ID.get(currentDeckId);
+    playPageSound();
+    renderCard(resumeVerse, true);
+    updateHash(resumeVerse.id);
+    return;
+  }
+
+  const lastId = currentDeckId || activeVerseId;
   let nextCursor = state.cursor + 1;
   if (nextCursor >= state.deck.length) {
-    state.deck = shuffledIds(lastId);
+    state.deck = shuffledIds(lastId, state.collection);
     nextCursor = 0;
     showToast(messages[currentLang].cycleDone);
   }
@@ -31107,6 +31483,17 @@ function drawNext() {
   playPageSound();
   renderCard(nextVerse, true);
   updateHash(nextVerse.id);
+}
+
+function goPrev() {
+  if (!historyStack.length) return;
+  const prevId = historyStack.pop();
+  const prevVerse = VERSE_BY_ID.get(prevId);
+  updatePrevButton();
+  if (!prevVerse) return;
+  playPageSound();
+  renderCard(prevVerse, true);
+  updateHash(prevVerse.id);
 }
 
 function toggleBookmark() {
@@ -31170,17 +31557,26 @@ function buildShareURL(verse) {
   return 'https://peterkuo.github.io/one-verse/#' + encodeURIComponent(verse.id);
 }
 
+function formatShareText(verse, gk) {
+  if (gk === 'zh') {
+    const quote = '「' + verse.lines.join('') + '」';
+    return quote + '—— ' + verse.author.zh + ' · ' + verse.era.zh + ' ' + verse.title.zh;
+  }
+  return '"' + verse.lines.join(' / ') + '" — ' + verse.author.en + ', ' + verse.title.en + ' (' + verse.era.en + ')';
+}
+
 async function shareCurrentCard() {
   const verse = VERSE_BY_ID.get(activeVerseId);
   if (!verse) return;
   updateHash(verse.id);
   const url = buildShareURL(verse);
   const gk = glossKey(currentLang);
-  const text = verse.lines.join(' ') + ' — ' + verse.author[gk] + ' ' + verse.title[gk];
+  const quote = formatShareText(verse, gk);
+  const clipboardText = quote + '\n' + url;
 
   if (navigator.share) {
     try {
-      await navigator.share({ title: messages[currentLang].appName, text, url });
+      await navigator.share({ title: messages[currentLang].appName, text: quote, url });
       return;
     } catch (err) {
       if (err && err.name === 'AbortError') return;
@@ -31188,14 +31584,14 @@ async function shareCurrentCard() {
   }
   if (navigator.clipboard?.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(clipboardText);
       showToast(messages[currentLang].copied);
       return;
     } catch {
       // Fall through to execCommand fallback.
     }
   }
-  if (copyFallback(url)) {
+  if (copyFallback(clipboardText)) {
     showToast(messages[currentLang].copied);
   } else {
     showToast(messages[currentLang].shareFailed);
@@ -31218,9 +31614,20 @@ function showErrorEscape() {
 }
 
 function bindEvents() {
+  document.getElementById('prevBtn')?.addEventListener('click', goPrev);
   document.getElementById('nextBtn')?.addEventListener('click', drawNext);
   document.getElementById('shareBtn')?.addEventListener('click', shareCurrentCard);
   document.getElementById('bookmarkBtn')?.addEventListener('click', toggleBookmark);
+
+  document.getElementById('searchBtn')?.addEventListener('click', event => {
+    if (navigator.onLine === false) {
+      event.preventDefault();
+      showToast(messages[currentLang].offlineSearch);
+    }
+  });
+
+  window.addEventListener('online', updateOnlineStatus);
+  window.addEventListener('offline', updateOnlineStatus);
 
   document.getElementById('help')?.addEventListener('click', () => {
     renderBookmarks();
@@ -31240,6 +31647,19 @@ function bindEvents() {
     applyLanguage(resolveLanguage());
   });
 
+  document.getElementById('collectionSelect')?.addEventListener('change', event => {
+    const chosen = event.currentTarget.value;
+    if (!Object.hasOwn(COLLECTIONS, chosen) || chosen === state.collection) return;
+    if (activeVerseId) pushHistory(activeVerseId);
+    state.collection = chosen;
+    state.deck = shuffledIds(activeVerseId, state.collection);
+    state.cursor = 0;
+    writeStorage();
+    const nextVerse = VERSE_BY_ID.get(state.deck[0]) || ALL_VERSES[0];
+    renderCard(nextVerse, true);
+    updateHash(nextVerse.id);
+  });
+
   document.getElementById('soundToggle')?.addEventListener('click', () => {
     state.sound = !state.sound;
     writeStorage();
@@ -31255,12 +31675,20 @@ function bindEvents() {
     if (verse) renderCard(verse, false);
   });
 
+  document.getElementById('readingToggle')?.addEventListener('click', () => {
+    state.showReading = !state.showReading;
+    writeStorage();
+    updatePrefsUI();
+    const verse = VERSE_BY_ID.get(activeVerseId);
+    if (verse) renderCard(verse, false);
+  });
+
   document.getElementById('toastUndo')?.addEventListener('click', () => {
     if (typeof undoAction === 'function') {
       const fn = undoAction;
       undoAction = null;
       if (toastTimer) clearTimeout(toastTimer);
-      document.getElementById('toast').hidden = true;
+      hideToast();
       fn();
     }
   });
@@ -31274,11 +31702,7 @@ function bindEvents() {
   window.addEventListener('hashchange', () => {
     const target = readHashVerse();
     if (target && target.id !== activeVerseId) {
-      const idx = state.deck.indexOf(target.id);
-      if (idx >= 0) {
-        state.cursor = idx;
-        writeStorage();
-      }
+      if (activeVerseId) pushHistory(activeVerseId);
       renderCard(target, true);
     }
   });
@@ -31309,6 +31733,13 @@ function bindEvents() {
       if (tag === 'BUTTON' || tag === 'A') return;
       event.preventDefault();
       drawNext();
+    } else if (event.key === 'ArrowLeft') {
+      if (tag === 'BUTTON' || tag === 'A') return;
+      event.preventDefault();
+      goPrev();
+    } else if (event.key === 'p' || event.key === 'P') {
+      event.preventDefault();
+      goPrev();
     } else if (event.key === 'n' || event.key === 'N') {
       event.preventDefault();
       drawNext();
@@ -31333,13 +31764,12 @@ function init() {
   const hashed = readHashVerse();
   if (hashed) {
     activeVerseId = hashed.id;
-    const idx = state.deck.indexOf(hashed.id);
-    if (idx >= 0) state.cursor = idx;
   } else {
     activeVerseId = state.deck[state.cursor] || ALL_VERSES[0]?.id || '';
   }
 
   applyLanguage(currentLang);
+  updateOnlineStatus();
   bindEvents();
 }
 

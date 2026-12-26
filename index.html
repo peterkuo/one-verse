@@ -29,10 +29,9 @@
     <header class="topbar">
       <div class="brand-group">
         <strong id="appTitle" class="app-title">一句古詩</strong>
-        <span class="version-line" dir="ltr"><small id="version">v002 · Beta</small> <span class="byline">by TaiOne</span></span>
+        <span class="version-line" dir="ltr"><small id="version">v003 · Beta</small> <span class="byline">by TaiOne</span></span>
       </div>
       <div class="top-controls">
-        <select id="language" aria-label="語言"></select>
         <button id="help" type="button" class="icon-btn" aria-label="使用說明" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -40,14 +39,16 @@
     <main class="stage">
       <article id="card" class="paper-card" aria-live="polite" aria-atomic="true">
         <div class="card-head">
-          <span id="cardIndex" class="card-index" dir="ltr">0001 / 1060</span>
-          <div class="card-meta">
-            <span id="cardForm" class="card-form"></span>
-            <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="加入書籤" aria-pressed="false">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
+          <div class="card-nav">
+            <button id="prevBtn" type="button" class="prev-btn" aria-label="上一句" disabled>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6"></path>
               </svg>
             </button>
+            <span id="cardIndex" class="card-index" dir="ltr">0001 / 1060</span>
+          </div>
+          <div class="card-meta">
+            <span id="cardForm" class="card-form"></span>
           </div>
         </div>
 
@@ -60,14 +61,21 @@
         </div>
 
         <footer class="card-attr">
-          <span class="seal-dot" aria-hidden="true"></span>
-          <p class="attr-line" dir="auto">
-            <span id="verseAuthor" class="attr-author"></span>
-            <span class="attr-sep" aria-hidden="true">·</span>
-            <span id="verseEra" class="attr-era"></span>
-            <span class="attr-sep" aria-hidden="true">·</span>
-            <cite id="verseTitle" class="attr-title"></cite>
-          </p>
+          <div class="attr-main">
+            <span class="seal-dot" aria-hidden="true"></span>
+            <p class="attr-line" dir="auto">
+              <span id="verseAuthor" class="attr-author"></span>
+              <span class="attr-sep" aria-hidden="true">·</span>
+              <span id="verseEra" class="attr-era"></span>
+              <span class="attr-sep" aria-hidden="true">·</span>
+              <cite id="verseTitle" class="attr-title"></cite>
+            </p>
+          </div>
+          <button id="bookmarkBtn" type="button" class="bookmark-btn" aria-label="加入書籤" aria-pressed="false">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 4.5h11a1 1 0 0 1 1 1v14l-6.5-4-6.5 4v-14a1 1 0 0 1 1-1Z"></path>
+            </svg>
+          </button>
         </footer>
       </article>
     </main>
@@ -98,7 +106,7 @@
     </nav>
   </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" hidden>
     <span id="toastText"></span>
     <button id="toastUndo" type="button" class="toast-undo" hidden data-text="bookmarkUndo">復原</button>
   </div>
@@ -129,12 +137,24 @@
     <section class="dialog-section">
       <h3 data-text="prefsTitle">偏好設定</h3>
       <div class="pref-row">
+        <label for="language" data-text="language">語言</label>
+        <select id="language" class="pref-select" aria-label="語言"></select>
+      </div>
+      <div class="pref-row">
+        <label for="collectionSelect" data-text="collectionLabel">閱讀選集</label>
+        <select id="collectionSelect" class="pref-select" aria-label="閱讀選集"></select>
+      </div>
+      <div class="pref-row">
         <span data-text="soundLabel">翻頁音效</span>
         <button id="soundToggle" type="button" class="chip-btn" aria-pressed="true">開啟</button>
       </div>
       <div class="pref-row">
         <span data-text="glossLabel">簡譯與雙語</span>
         <button id="glossToggle" type="button" class="chip-btn" aria-pressed="false">留白</button>
+      </div>
+      <div class="pref-row">
+        <span data-text="readingLabel">日文羅馬拼音</span>
+        <button id="readingToggle" type="button" class="chip-btn" aria-pressed="true">顯示</button>
       </div>
       <p class="muted-small" data-text="glossNote"></p>
     </section>
@@ -175,7 +195,7 @@
     <footer class="dialog-footer">
       <p class="muted-small" data-text="author"></p>
       <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=one-verse&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">回報問題／建議／敲碗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=one-verse&amp;v=v003&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">回報問題／建議／敲碗</a>
         <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">查看 TaiOne 的其他應用程式 ↗</a>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
       </div>

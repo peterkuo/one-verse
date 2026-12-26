@@ -124,18 +124,17 @@ body {
   flex-shrink: 0;
 }
 
-#language {
-  min-height: var(--tap-min);
-  min-width: 112px;
-  max-width: 164px;
+.pref-select {
+  min-height: 40px;
+  min-width: 144px;
+  max-width: 210px;
   padding-inline: 12px 10px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--surface);
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background-color: var(--bg);
   color: var(--ink);
   font: inherit;
-  font-size: 0.88rem;
-  white-space: nowrap;
+  font-size: 0.86rem;
   cursor: pointer;
 }
 
@@ -156,7 +155,7 @@ body {
   transition: background-color 140ms ease, border-color 140ms ease;
 }
 
-.icon-btn:hover, #language:hover {
+.icon-btn:hover, .pref-select:hover {
   border-color: var(--line-strong);
   background-color: #fffef9;
 }
@@ -207,6 +206,38 @@ body {
   min-height: var(--tap-min);
   position: relative;
   z-index: 1;
+}
+
+.card-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.prev-btn {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  margin-inline-start: -12px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.prev-btn:hover:not(:disabled) {
+  color: var(--ink);
+  background-color: rgba(31, 28, 24, 0.045);
+}
+
+.prev-btn:disabled {
+  opacity: 0.28;
+  cursor: default;
 }
 
 .card-index {
@@ -353,16 +384,31 @@ body {
   color: var(--ink-soft);
 }
 
-/* Mandatory quiet attribution bar (author · era · title) */
+/* Mandatory quiet attribution bar (author · era · title) + thumb-friendly bookmark */
 .card-attr {
-  padding-top: 14px;
+  padding-top: 10px;
   border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: var(--tap-min) 1fr var(--tap-min);
+  align-items: center;
+  gap: 6px;
+  position: relative;
+  z-index: 1;
+}
+
+.attr-main {
+  grid-column: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
-  position: relative;
-  z-index: 1;
+  min-width: 0;
+}
+
+.card-attr .bookmark-btn {
+  grid-column: 3;
+  justify-self: end;
+  margin-inline-end: -8px;
 }
 
 .seal-dot {
@@ -453,6 +499,10 @@ body {
   background-color: #fffef9;
 }
 
+.btn-secondary.is-offline {
+  opacity: 0.62;
+}
+
 .arrow-out {
   font-size: 0.9em;
   opacity: 0.72;
@@ -467,8 +517,9 @@ body {
 /* --- Non-shifting Toast --- */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 82px);
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 82px) 50%;
+  margin: 0;
+  border: 0;
   transform: translateX(-50%);
   background-color: var(--ink);
   color: var(--surface);
@@ -852,15 +903,35 @@ dialog details pre {
 
 /* --- Mobile Portrait --- */
 @media (max-width: 640px) {
-  #language {
-    min-width: 7.4rem;
-    max-width: 8.6rem;
+  .brand-group {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .pref-select {
+    min-width: 128px;
+    max-width: 175px;
     font-size: 0.84rem;
   }
 
-  .brand-group {
-    flex-direction: column;
-    gap: 1px;
+  .card-attr {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+
+  .attr-main {
+    grid-column: 1;
+    justify-content: flex-start;
+  }
+
+  .attr-line {
+    text-align: start;
+  }
+
+  .card-attr .bookmark-btn {
+    grid-column: 2;
+    margin-inline-end: -10px;
   }
 
   .dock {
@@ -961,7 +1032,7 @@ dialog details pre {
 
 /* --- Respect Reduced Motion --- */
 @media (prefers-reduced-motion: reduce) {
-  .paper-card, .btn, .icon-btn, .bookmark-btn {
+  .paper-card, .btn, .icon-btn, .bookmark-btn, .prev-btn {
     transition: none;
   }
   .paper-card.is-turning {
