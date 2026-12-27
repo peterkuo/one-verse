@@ -61,3 +61,5 @@ node ../webapp-kit/tools/stability-smoke.mjs one-verse
 ## 已知限制與下一步
 - 轉正式版（移除 `Beta` 標記）前，依規範須先執行 5 角色黑盒假人驗貨（Persona QA）。
 - 實機待測：iPhone / iPad Safari 與 Android Chrome 加入主畫面、宣紙翻頁音效體感、單手長時間拇指舒適度。
+
+- 2026-12-27 (v004): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
