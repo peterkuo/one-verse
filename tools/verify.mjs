@@ -286,3 +286,5 @@ test('v003 regression guards: prev history, cursor preservation, rich share text
   // Offline search guard exists
   assert.match(app, /navigator\.onLine === false/);
 });
+
+import '../tests/constitution.test.mjs';
